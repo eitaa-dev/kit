@@ -8,6 +8,10 @@
 
 **توابع، هوک‌ها و کامپوننت‌های فوق‌العاده سبک و کامل برای کیت توسعه برنامک در پیام‌رسان ایتا**
 
+[![npm](https://img.shields.io/npm/v/@eitaa/webapp-kit.svg)](https://www.npmjs.com/package/@eitaa/webapp-kit)
+[![license](https://img.shields.io/npm/l/@eitaa/webapp-kit.svg)](https://github.com/eitaa-dev/kit/blob/main/LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-eitaa--dev%2Fkit-blue)](https://github.com/eitaa-dev/kit)
+
 نصب • نحوه استفاده • مستندات • نمونه‌ها
 
 </div>
@@ -32,7 +36,6 @@
 این پکیج به عنوان **وابستگی اصلی (Dependency)** نصب می‌شود و تایپ‌ها (`@eitaa/webapp-types`) را به‌صورت خودکار همراه خود دارد:
 
 ### با npm
-
 <div dir="ltr" align="left">
 
 ```bash
@@ -41,7 +44,6 @@ npm add @eitaa/webapp-kit
 </div>
 
 ### با yarn
-
 <div dir="ltr" align="left">
 
 ```bash
@@ -50,7 +52,6 @@ yarn add @eitaa/webapp-kit
 </div>
 
 ### با pnpm
-
 <div dir="ltr" align="left">
 
 ```bash
@@ -59,7 +60,6 @@ pnpm add @eitaa/webapp-kit
 </div>
 
 ### با bun
-
 <div dir="ltr" align="left">
 
 ```bash
@@ -201,6 +201,80 @@ import { useEitaa, useEitaaMainButton } from '@eitaa/webapp-kit/react';
 import { EitaaScript } from '@eitaa/webapp-kit/next';
 import { authenticateEitaa } from '@eitaa/webapp-kit/server';
 import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
+```
+</div>
+
+## 🔐 هوک احراز هویت سفارشی
+
+کیت داخلی برای دریافت کاربر تأیید شده ارائه نمی‌دهد، زیرا اعتبارسنجی `initData` **حتماً باید در سمت سرور** انجام شود.
+در عوض، می‌توانید هوک خود را بسازید:
+
+### الگوی پایه
+
+<div dir="ltr" align="left">
+
+```tsx
+'use client';
+import { useState, useEffect } from 'react';
+import { useEitaaInitData } from '@eitaa/webapp-kit/react';
+
+export function useEitaaVerifiedUser() {
+  const initData = useEitaaInitData();
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!initData) return;
+
+    fetch('/api/eitaa/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: initData.initData }),
+    })
+      .then(r => r.json())
+      .then(data => setUser(data.user))
+      .finally(() => setLoading(false));
+  }, [initData]);
+
+  return { user, loading };
+}
+```
+</div>
+
+### Route Handler
+
+<div dir="ltr" align="left">
+
+```ts
+// app/api/eitaa/verify/route.ts
+import { authenticateEitaa } from '@eitaa/webapp-kit/server';
+
+export async function POST(request: Request) {
+  const { initData } = await request.json();
+  const data = await authenticateEitaa(initData, process.env.EITAA_BOT_TOKEN!, {
+    maxAgeSeconds: 3600,
+  });
+
+  if (!data?.user) {
+    return Response.json({ error: 'Invalid' }, { status: 401 });
+  }
+
+  return Response.json({ user: data.user });
+}
+```
+</div>
+
+### استفاده
+
+<div dir="ltr" align="left">
+
+```tsx
+function Profile() {
+  const { user, loading } = useEitaaVerifiedUser();
+  if (loading) return <div>در حال تأیید...</div>;
+  if (!user) return <div>کاربر تأیید نشد</div>;
+  return <div>سلام {user.first_name}!</div>;
+}
 ```
 </div>
 
@@ -419,7 +493,8 @@ const startParam = getEitaaStartParam();
 ```typescript
 const userId = window.Eitaa?.WebApp.initDataUnsafe.user?.id; // ❌ اشتباه — اعتماد به داده کلاینت
 
-import { authenticateEitaa } from '@eitaa/webapp-kit/server'; // ✅ درست — اعتبارسنجی سمت سرور
+// ✅ درست — اعتبارسنجی سمت سرور
+import { authenticateEitaa } from '@eitaa/webapp-kit/server';
 const data = await authenticateEitaa(initData, botToken, { maxAgeSeconds: 3600 });
 ```
 </div>
