@@ -1,0 +1,92 @@
+{
+  "name": "@eitaa/webapp-kit",
+  "version": "1.0.0",
+  "description": "Ultra-light, tree-shakeable runtime kit for Eitaa WebApps — SDK loader, pure helpers, React hooks (useSyncExternalStore) & Next.js components. Companion to @eitaa/webapp-types.",
+  "keywords": [
+    "eitaa",
+    "webapp",
+    "miniapp",
+    "sdk",
+    "react",
+    "nextjs",
+    "hooks",
+    "useSyncExternalStore",
+    "typescript"
+  ],
+  "author": {
+    "name": "Ali Ghorbani",
+    "url": "https://github.com/AliGhorbaniHMD"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "default": "./dist/next/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run clean && tsc"
+  },
+  "dependencies": {
+    "@eitaa/webapp-types": "^1.2.0"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=19.0.0",
+    "next": ">=15.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rimraf": "^6.1.4",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eitaa-dev/kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/eitaa-dev/kit/issues"
+  },
+  "homepage": "https://github.com/eitaa-dev/kit#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
