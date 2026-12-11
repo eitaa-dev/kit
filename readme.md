@@ -417,11 +417,9 @@ const startParam = getEitaaStartParam();
 <div dir="ltr" align="left">
 
 ```typescript
-// ❌ اشتباه — اعتماد به داده کلاینت
-const userId = window.Eitaa?.WebApp.initDataUnsafe.user?.id;
+const userId = window.Eitaa?.WebApp.initDataUnsafe.user?.id; // ❌ اشتباه — اعتماد به داده کلاینت
 
-// ✅ درست — اعتبارسنجی سمت سرور
-import { authenticateEitaa } from '@eitaa/webapp-kit/server';
+import { authenticateEitaa } from '@eitaa/webapp-kit/server'; // ✅ درست — اعتبارسنجی سمت سرور
 const data = await authenticateEitaa(initData, botToken, { maxAgeSeconds: 3600 });
 ```
 </div>
