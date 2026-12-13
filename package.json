@@ -1,6 +1,6 @@
 {
   "name": "@eitaa/webapp-kit",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Tree-shakeable, non-blocking runtime kit for Eitaa WebApps: SDK loader, camelCase actions, React 19 hooks and server-side initData validation.",
   "keywords": [
     "eitaa",
