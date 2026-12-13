@@ -107,6 +107,12 @@ export async function validateEitaaInitData(
   token: string,
   { maxAgeSeconds = 3600, useBun = false }: ValidateInitDataOptions = {},
 ): Promise<WebAppInitData | null> {
+    if (typeof maxAgeSeconds !== 'number' || Number.isNaN(maxAgeSeconds) || maxAgeSeconds < 0) {
+    throw new TypeError(
+      '[eitaa] maxAgeSeconds must be a non-negative number (or Infinity to disable the freshness check).',
+    );
+  }
+
   if (!initData || !token) return null;
 
   const params = new URLSearchParams(initData);

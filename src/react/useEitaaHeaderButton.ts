@@ -1,11 +1,23 @@
 'use client';
 
 import { useEffect, useEffectEvent } from 'react';
+import { createHandlerStack } from '../core/buttonState.js';
 import { withEitaa } from '../core/load.js';
-import { retain } from '../core/retain.js';
+
+type HeaderButtonName = 'BackButton' | 'SettingsButton';
+
+// Only the last mounted owner handles a click; unmounting it restores the previous one.
+const stacks = {
+  BackButton: createHandlerStack(),
+  SettingsButton: createHandlerStack(),
+};
+// Visibility is reference-counted: the button stays up while any owner wants it.
+const owners = { BackButton: 0, SettingsButton: 0 };
+// One permanent SDK dispatcher per button object; it always reads the stack top.
+const wired = new WeakSet<object>();
 
 function useHeaderButton(
-  name: 'BackButton' | 'SettingsButton',
+  name: HeaderButtonName,
   onClick: (() => void) | undefined,
   isVisible: boolean,
 ): void {
@@ -13,20 +25,28 @@ function useHeaderButton(
 
   useEffect(() => {
     if (!isVisible) return;
-    return withEitaa((webApp) => {
+    const stack = stacks[name];
+    const pop = stack.push(() => handleClick());
+
+    const dispose = withEitaa((webApp) => {
       const button = webApp[name];
-      const listener = (): void => handleClick();
-      button.onClick(listener);
-      const release = retain(
-        button,
-        () => button.show(),
-        () => button.hide(),
-      );
+      if (!button?.onClick) return; // old client without this button
+      if (!wired.has(button)) {
+        wired.add(button);
+        button.onClick(() => stack.dispatch());
+      }
+      owners[name] += 1;
+      if (owners[name] === 1) button.show();
       return () => {
-        button.offClick(listener);
-        release();
+        owners[name] -= 1;
+        if (owners[name] === 0) button.hide();
       };
     });
+
+    return () => {
+      pop();
+      dispose();
+    };
   }, [name, isVisible]);
 }
 

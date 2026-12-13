@@ -17,7 +17,7 @@
   },
   "license": "MIT",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": ["./dist/server/browser.js"],
   "exports": {
     ".": {
       "types": "./dist/core/index.d.ts",
@@ -29,6 +29,7 @@
     },
     "./server": {
       "types": "./dist/server/index.d.ts",
+      "browser": "./dist/server/browser.js",
       "default": "./dist/server/index.js"
     },
     "./package.json": "./package.json"
