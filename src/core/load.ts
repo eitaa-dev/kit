@@ -47,8 +47,9 @@ export function loadEitaa({
         return;
       }
       pending = undefined;
-      // Keep a merely slow script; drop one that has definitely failed.
-      if (event) script.remove();
+      // Keep a merely slow script; drop one we injected that has definitely failed.
+      // Never remove an existing (e.g. React-rendered) node behind the framework's back.
+      if (event && !existing) script.remove();
       reject(new Error('[eitaa] Failed to load the SDK.'));
     };
 

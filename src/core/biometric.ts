@@ -28,6 +28,10 @@ export const eitaaInitBiometric = (): Promise<BiometricState | undefined> =>
       return;
     }
     const manager = webApp.BiometricManager;
+    if (!manager) {
+      resolve(undefined);
+      return;
+    }
     const read = (): void =>
       resolve({
         isInited: manager.isInited,
@@ -46,24 +50,31 @@ export const eitaaInitBiometric = (): Promise<BiometricState | undefined> =>
 /** @param reason Shown to the user (max 128 characters). */
 export const eitaaRequestBiometricAccess = (reason?: string): Promise<boolean> =>
   request(false, (webApp, resolve) => {
-    webApp.BiometricManager.requestAccess({ reason }, resolve);
+    const manager = webApp.BiometricManager;
+    if (!manager) resolve(false);
+    else manager.requestAccess({ reason }, resolve);
   });
 
 /** @param reason Shown to the user (max 128 characters). */
 export const eitaaAuthenticateBiometric = (reason?: string): Promise<BiometricAuthResult> =>
   request<BiometricAuthResult>({ isAuthenticated: false }, (webApp, resolve) => {
-    webApp.BiometricManager.authenticate({ reason }, (isAuthenticated, token) =>
-      resolve({ isAuthenticated, token: token ?? undefined }),
-    );
+    const manager = webApp.BiometricManager;
+    if (!manager) resolve({ isAuthenticated: false });
+    else
+      manager.authenticate({ reason }, (isAuthenticated, token) =>
+        resolve({ isAuthenticated, token: token ?? undefined }),
+      );
   });
 
 /** Saves a token in secure storage; an empty string deletes it. */
 export const eitaaUpdateBiometricToken = (token: string): Promise<boolean> =>
   request(false, (webApp, resolve) => {
-    webApp.BiometricManager.updateBiometricToken(token, resolve);
+    const manager = webApp.BiometricManager;
+    if (!manager) resolve(false);
+    else manager.updateBiometricToken(token, resolve);
   });
 
 /** Call from a user gesture only. */
 export const eitaaOpenBiometricSettings = (): void => {
-  getEitaa()?.BiometricManager.openSettings();
+  getEitaa()?.BiometricManager?.openSettings();
 };

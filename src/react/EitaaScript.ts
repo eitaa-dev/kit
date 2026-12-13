@@ -10,11 +10,12 @@ export interface EitaaScriptProps {
  * Loads the SDK as early as possible without blocking parsing or hydration.
  * Renders nothing. Works in Server Components, SSR and client-only React.
  *
- * In Next.js render it once in the root layout, and add `suppressHydrationWarning` to
- * `<html>` because the SDK writes CSS variables onto it.
+ * Emits a `preconnect` to the SDK origin and `preinit`s the script itself, so the
+ * browser discovers and fetches it immediately (async, high priority).
  *
- * No `preconnect`/`preload` is emitted: the script is requested immediately, so an extra
- * hint would gain nothing.
+ * In Next.js render it once in the root layout (App Router) or `_app` (Pages Router),
+ * and add `suppressHydrationWarning` to `<html>` because the SDK writes CSS variables
+ * onto it.
  *
  * @see https://react.dev/reference/react-dom/preinit
  */

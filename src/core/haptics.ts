@@ -5,14 +5,14 @@ import type { HapticImpactStyle, HapticNotificationType } from '@eitaa/webapp-ty
 import { getEitaa } from './webapp.js';
 
 export const eitaaHapticImpact = (style: HapticImpactStyle = 'medium'): void => {
-  getEitaa()?.HapticFeedback.impactOccurred(style);
+  getEitaa()?.HapticFeedback?.impactOccurred(style);
 };
 
 export const eitaaHapticNotification = (type: HapticNotificationType): void => {
-  getEitaa()?.HapticFeedback.notificationOccurred(type);
+  getEitaa()?.HapticFeedback?.notificationOccurred(type);
 };
 
 /** Use while a selection changes (scrolling a picker), not when it is confirmed. */
 export const eitaaHapticSelection = (): void => {
-  getEitaa()?.HapticFeedback.selectionChanged();
+  getEitaa()?.HapticFeedback?.selectionChanged();
 };

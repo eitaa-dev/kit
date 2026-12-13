@@ -10,7 +10,7 @@ export type BottomButtonName = 'MainButton' | 'SecondaryButton';
 
 /** Applies camelCase params to a bottom button. `undefined` fields are left untouched. */
 export function eitaaSetButton(name: BottomButtonName, params: BottomButtonParams): void {
-  getEitaa()?.[name].setParams(snakify<SdkParams>(params));
+  getEitaa()?.[name]?.setParams(snakify<SdkParams>(params));
 }
 
 /** Shows or hides the loading spinner of a bottom button. */
