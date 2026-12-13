@@ -1,56 +1,51 @@
 <h1 align="center">🚀 @eitaa/webapp-kit</h1>
 
 <p align="center" dir="rtl">
-  <b>لایهٔ runtime کامل، فوق‌العاده سبک و Tree-Shakeable برای کیت توسعهٔ برنامک ایتا (JsSDK)</b><br>
-  لودر SDK، توابع خالص camelCase، هوک‌های React 19.2+ و ابزارهای سمت سرور — مکمل <code>@eitaa/webapp-types</code>
+  <b>لایهٔ runtime سبک، سریع و Tree-Shakeable برای کیت توسعهٔ برنامک ایتا (JsSDK)</b><br>
+  لودر SDK، توابع خالص camelCase، هوک‌های بهینهٔ React و ابزارهای سمت سرور — مکمل <code>@eitaa/webapp-types</code>
 </p>
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/@eitaa/webapp-kit"><img src="https://img.shields.io/npm/v/@eitaa/webapp-kit?color=blue" alt="npm version"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="license"></a>
-</p>
+<div align="center">
+
+[![npm](https://img.shields.io/npm/v/@eitaa/webapp-kit)](https://www.npmjs.com/package/@eitaa/webapp-kit)
+[![types](https://img.shields.io/npm/v/@eitaa/webapp-types?label=types)](https://www.npmjs.com/package/@eitaa/webapp-types)
+[![license](https://img.shields.io/badge/license-MIT-yellow)](./LICENSE)
+
+</div>
 
 ---
-
-<div dir="rtl" align="right">
 
 ## 📖 دربارهٔ پکیج
 
-این پکیج لایهٔ runtime رسمی و کامل برای **کیت توسعهٔ برنامک در پیام‌رسان ایتا (JsSDK)** و مکمل `@eitaa/webapp-types` است: لودر SDK، توابع خالص، هوک‌های بهینهٔ React، کامپوننت اسکریپت و ابزارهای سمت سرور (اعتبارسنجی `initData`، اصالت‌سنجی آنلاین hash و ارسال پیام) — بدون نیاز به دسترسی مستقیم به `window.Eitaa`.
+این پکیج لایهٔ runtime رسمی برای **کیت توسعهٔ برنامک در پیام‌رسان ایتا (JsSDK)** است: لودر SDK، توابع خالص، هوک‌های React، کامپوننت اسکریپت و ابزارهای سمت سرور (اعتبارسنجی `initData`، اصالت‌سنجی آنلاین hash و ارسال پیام) — بدون نیاز به دسترسی مستقیم به `window.Eitaa`.
 
-تمام امضاها با **مستندات رسمی ایتا** و **تایپ‌های واقعیِ `@eitaa/webapp-types`** تطبیق داده شده‌اند. ورودی‌ها و خروجی‌های عمومی **camelCase** هستند و kit خودش آن‌ها را به شکل snake_case مورد انتظار SDK تبدیل می‌کند. اعضایی که فقط در سورس SDK هستند و در سایت مستندات نیامده‌اند، برچسب `[SDK-only]` دارند.
+تمام امضاها با **مستندات رسمی ایتا** و **تایپ‌های واقعیِ `@eitaa/webapp-types`** تطبیق داده شده‌اند. ورودی‌ها و خروجی‌های عمومی **camelCase** هستند و kit خودش آن‌ها را به snake_case مورد انتظار SDK تبدیل می‌کند. اعضایی که فقط در سورس SDK هستند و در سایت مستندات نیامده‌اند، برچسب `[SDK-only]` دارند.
 
 ### ✨ ویژگی‌ها
 
-- 🎯 **تایپ‌دهی کامل:** همه‌چیز با `EitaaWebApp` و `WebAppEventMap` رسمی تایپ شده و JSDoc کامل برای تک‌تک توابع و هوک‌ها.
-- 💎 **صفر وابستگی runtime:** فقط `react` و `react-dom` به‌صورت peer اختیاری؛ `@eitaa/webapp-types` فقط تایپ است و چیزی به باندل اضافه نمی‌کند.
-- 🌳 **ساختار Tree-Shakeable:** سه entry مستقل + `sideEffects: false` + خروجی فایل‌به‌فایل + آنوتیشن `@__PURE__` روی همهٔ فکتوری‌ها.
+- 🎯 **تایپ‌دهی کامل:** همه‌چیز با `EitaaWebApp` و `WebAppEventMap` رسمی تایپ شده و JSDoc برای تک‌تک توابع و هوک‌ها نوشته شده است.
+- 💎 **صفر وابستگی runtime:** تنها `react` و `react-dom` به‌صورت peer اختیاری؛ `@eitaa/webapp-types` فقط تایپ است و چیزی به باندل اضافه نمی‌کند.
+- 🌳 **ساختار Tree-Shakeable:** سه entry مستقل، خروجی فایل‌به‌فایل، `sideEffects` محدود به گارد سمت سرور، و آنوتیشن `@__PURE__` روی فکتوری‌ها.
 - ⚡ **سازگار با همهٔ باندلرها:** Webpack، Turbopack، Vite، Rollup و Bun.
-- ⚛️ **سازگار با React 19.2+:** storeهای module-level بر پایهٔ `useSyncExternalStore` + `useEffectEvent` (بدون resubscribe) + async Actions در `useEitaaAction`.
-- 🚀 **بدون re-render اضافه و بدون UI-block:** لود async اسکریپت با `react-dom/preinit`، هوک‌های رویداد/سنسور با صفر re-render.
-- 🔁 **پایدار در navigation و SSR:** داده بین mount/unmount و routeهای Next از بین نمی‌رود؛ hydration و StrictMode امن.
-- 🖥️ **سرور روی Web Crypto:** Node ‎20.19+‎، Bun و edge runtimeها — بدون هیچ `node:` import؛ مسیر اختیاریِ سریع‌تر با `Bun.CryptoHasher`.
-- 🏷️ **نسخه‌ها مشخص است:** حداقل نسخهٔ SDK برای هر قابلیت در مستندات آمده؛ مثلاً سنسورها `1.3`، دانلود فایل `1.4` و بیومتریک `1.6`.
-
-</div>
+- ⚛️ **بدون re-render اضافه:** storeهای module-level بر پایهٔ `useSyncExternalStore`؛ هوک‌های رویداد و سنسور با `useEffectEvent` و صفر re-render.
+- 🔁 **پایدار در navigation:** داده بین mount/unmount و routeهای Next.js از بین نمی‌رود؛ hydration و StrictMode امن.
+- 🌐 **لودر مقاوم:** بدون مهلت مرگبار؛ کارهای منتظر هرگز دور ریخته نمی‌شوند و شکست لود با backoff تلاش مجدد می‌شود.
+- 🖥️ **سرور روی Web Crypto:** با Node ‎20.19+‎، Bun و edge runtimeها — بدون هیچ `node:` import؛ مسیر اختیاریِ سریع‌تر با `Bun.CryptoHasher`.
+- 🏷️ **نسخه‌ها مشخص است:** حداقل نسخهٔ SDK برای هر قابلیت در مرجع API آمده است.
 
 ---
 
-<div dir="rtl" align="right">
-
 ## 📦 نصب
 
-این پکیج به‌عنوان **وابستگی اصلی (Dependency)** نصب می‌شود و تایپ‌ها (`@eitaa/webapp-types`) را به‌صورت خودکار همراه خود دارد:
+پکیج به‌عنوان **وابستگی اصلی** نصب می‌شود و تایپ‌ها را خودکار همراه خود دارد:
 
 | محیط | نسخهٔ لازم |
 | --- | --- |
-| `react` (برای هوک‌ها) | ‎`>= 19.2`‏ (به‌خاطر `useEffectEvent`) |
-| `react-dom` (برای `EitaaScript`) | ‎`>= 19.2` |
+| `react` (برای هوک‌ها) | `>= 19.2` — به‌خاطر `useEffectEvent` |
+| `react-dom` (برای `EitaaScript`) | `>= 19.2` — به‌خاطر `preinit` |
 | Next.js (اختیاری) | 15 یا 16 — App Router و Pages Router |
+| Node.js (برای `/server`) | `>= 20.19` |
 | Bun | هر نسخهٔ اخیر |
-| Node.js (برای `/server`) | ‎`>= 20.19` |
-
-</div>
 
 ```bash
 # npm
@@ -68,15 +63,11 @@ bun add @eitaa/webapp-kit
 
 ---
 
-<div dir="rtl" align="right">
-
 ## ⚙️ پیکربندی اولیه
 
 ### ۱. تنظیم `tsconfig.json`
 
-برای عملکرد صحیح، این گزینه‌ها را در `tsconfig.json` داشته باشید. دقت کنید که `moduleResolution: "bundler"` حتماً به `module: "ESNext"` (یا `"preserve"`) نیاز دارد:
-
-</div>
+گزینهٔ `moduleResolution: "bundler"` به `module: "ESNext"` (یا `"preserve"`) نیاز دارد:
 
 ```json
 {
@@ -89,13 +80,9 @@ bun add @eitaa/webapp-kit
 }
 ```
 
-<div dir="rtl" align="right">
-
 ### ۲. راه‌اندازی در Next.js (App Router)
 
-کامپوننت `EitaaScript` را **فقط در root layout** رندر کنید. این کامپوننت با `preconnect` + `preinit` خودِ `react-dom`، اسکریپت SDK را async و با اولویت بالا از همان ابتدا fetch می‌کند — بدون block شدن پارس یا hydration. چون SDK روی `<html>` متغیرهای CSS می‌نویسد، `suppressHydrationWarning` را اضافه کنید:
-
-</div>
+کامپوننت `EitaaScript` را **فقط در root layout** رندر کنید. این کامپوننت با `preconnect` و `preinit` خودِ `react-dom`، اسکریپت را async و با اولویت بالا fetch می‌کند؛ پارس و hydration بلاک نمی‌شوند. چون SDK روی `<html>` متغیر CSS می‌نویسد، `suppressHydrationWarning` لازم است:
 
 ```tsx
 // app/layout.tsx
@@ -113,74 +100,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-<div dir="rtl" align="right">
+### ۳. راه‌اندازی در React خالص (Vite / CRA)
 
-### ۳. راه‌اندازی در Next.js (Pages Router)
-
-در Pages Router هم همان `EitaaScript` کافی است — آن را در `pages/_app.tsx` رندر کنید (`preinit` هنگام SSR، اسکریپت را به `<head>` منتقل می‌کند):
-
-</div>
-
-```tsx
-// pages/_app.tsx
-import type { AppProps } from 'next/app';
-import { EitaaScript } from '@eitaa/webapp-kit/react';
-
-export default function App({ Component, pageProps }: AppProps) {
-  return (
-    <>
-      <EitaaScript />
-      <Component {...pageProps} />
-    </>
-  );
-}
-```
-
-<div dir="rtl" align="right">
-
-### ۴. راه‌اندازی در React خالص (Vite / CRA)
-
-سریع‌ترین حالت، تگ استاتیک در `<head>` قبل از هر اسکریپت دیگر است (loader با همان `src` تشخیص می‌دهد و دوباره لود نمی‌کند):
-
-</div>
+سریع‌ترین حالت، تگ استاتیک در `<head>` پیش از هر اسکریپت دیگر است. لودر همان `src` را تشخیص می‌دهد و دوباره لود نمی‌کند:
 
 ```html
 <link rel="preconnect" href="https://developer.eitaa.com" />
 <script async src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 ```
 
-<div dir="rtl" align="right">
-
-یا به‌صورت کامپوننتی / دستی:
-
-</div>
-
-```tsx
-import { EitaaScript } from '@eitaa/webapp-kit/react';
-// <EitaaScript /> در ریشهٔ اپ
-
-// یا:
-import { loadEitaa } from '@eitaa/webapp-kit';
-await loadEitaa(); // فقط لود؛ ready/expand را خودتان صدا بزنید
-```
-
-<div dir="rtl" align="right">
-
-> 🔔 **دو نکتهٔ مهم:** (۱) با ایمپورت هر بخش از kit، تایپ‌های سراسری `window.Eitaa` نیز به‌صورت خودکار (از `@eitaa/webapp-types`) فعال می‌شوند. (۲) `window.Eitaa` اختیاری تایپ شده، چون فقط داخل محیط ایتا وجود دارد؛ توابع kit خودشان این گارد را دارند و خارج از ایتا بی‌خطر هستند.
-
-</div>
-
 ---
-
-<div dir="rtl" align="right">
 
 ## 🚀 نحوهٔ استفاده
 
 ### ۱. استفادهٔ سراسری (پیشنهادی)
-
-هوک‌ها و توابع آماده، بدون نیاز به `window.Eitaa`:
-
-</div>
 
 ```tsx
 'use client';
@@ -204,13 +137,9 @@ export function Profile() {
 }
 ```
 
-<div dir="rtl" align="right">
-
 ### ۲. ایمپورت ماژولار (Tree-Shakeable)
 
-اگر فقط به بخش خاصی نیاز دارید، همان را جداگانه ایمپورت کنید تا باندلر فقط فایل‌های مورد نیاز را پردازش کند:
-
-</div>
+فقط بخشی را که لازم دارید ایمپورت کنید تا باندلر تنها فایل‌های مورد نیاز را پردازش کند:
 
 ```ts
 import { getEitaa, isEitaaAvailable, eitaaShowConfirm } from '@eitaa/webapp-kit';
@@ -221,1600 +150,354 @@ import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
 
 ---
 
-<div dir="rtl" align="right">
+## 📚 مرجع هسته
 
-## 📚 مرجع کامل API — هسته (`@eitaa/webapp-kit`)
+توابع خالص و camelCase. تا پیش از لود SDK **no-op** هستند و خارج از ایتا مقدار امن برمی‌گردانند.
 
-توابع خالص و camelCase. همهٔ توابع تا پیش از لود SDK **no-op** هستند و خارج از ایتا مقدار امن برمی‌گردانند؛ هیچ‌کدام throw نمی‌کنند مگر آنکه صریحاً گفته شود.
+> ⚠️ **استثنا:** توابعی که به قابلیت native وابسته‌اند (`eitaaSetFullscreen`، `eitaaToggleSpeaker`، `eitaaAddToHomeScreen`، `eitaaShowScanQrPopup`، `eitaaCloseScanQrPopup` و `eitaaOpenBiometricSettings`) روی مرورگر معمولی یا کلاینت قدیمی ممکن است از سمت خودِ SDK خطا پرتاب کنند. آن‌ها را در `try/catch` یا پس از بررسی `isEitaaVersionAtLeast` صدا بزنید.
 
 ### 🔎 دسترسی و تشخیص
 
-#### `getEitaa`
-
-</div>
-
-```ts
-function getEitaa(): EitaaWebApp | undefined;
-```
-
-<div dir="rtl" align="right">
-
-دسترسی SSR-safe به خودِ SDK. روی سرور یا پیش از اجرای اسکریپت، `undefined` برمی‌گرداند.
-
-- **خروجی:** `EitaaWebApp | undefined` — همان `window.Eitaa?.WebApp`.
-
-</div>
-
-#### `getEitaaClient`
-
-</div>
-
-```ts
-function getEitaaClient(): EitaaWebApp | undefined;
-```
-
-<div dir="rtl" align="right">
-
-SDK فقط وقتی داخل **کلاینت واقعی ایتا** اجرا می‌شوید. مرورگر معمولی `platform: 'unknown'` گزارش می‌کند و هرگز به درخواست‌های native پاسخ نمی‌دهد؛ در آن حالت `undefined` می‌گیرید.
-
-- **خروجی:** `EitaaWebApp | undefined`.
-
-</div>
-
-#### `isEitaaAvailable`
-
-</div>
-
-```ts
-function isEitaaAvailable(): boolean;
-```
-
-<div dir="rtl" align="right">
-
-آیا برنامک داخل کلاینت واقعی ایتا اجرا می‌شود؟ معادل `getEitaaClient() !== undefined`.
-
-- **خروجی:** `boolean`.
-
-</div>
-
-#### `isEitaaVersionAtLeast`
-
-</div>
-
-```ts
-function isEitaaVersionAtLeast(version: string): boolean;
-```
-
-<div dir="rtl" align="right">
-
-آیا نسخهٔ SDK کلاینت حداقل `version` است؟ بدون SDK، `false`.
-
-- **پارامتر:** `version` — مثل `'1.3'` یا `'1.6'`.
-- **خروجی:** `boolean`.
-
-</div>
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `getEitaa(): EitaaWebApp \| undefined` | دسترسی SSR-safe به خودِ SDK؛ روی سرور یا پیش از لود `undefined`. |
+| `getEitaaClient(): EitaaWebApp \| undefined` | SDK فقط داخل کلاینت واقعی ایتا؛ در مرورگر معمولی (`platform: 'unknown'`) مقدار `undefined`. |
+| `isEitaaAvailable(): boolean` | آیا داخل کلاینت واقعی ایتا هستیم؟ |
+| `isEitaaVersionAtLeast(version): boolean` | آیا نسخهٔ SDK حداقل `version` است؟ بدون SDK مقدار `false`. |
 
 ### ⏳ لودر
 
-#### `loadEitaa`
+| عضو | توضیح کوتاه |
+| --- | --- |
+| `loadEitaa(options?): Promise<EitaaWebApp>` | ابتدا SDK را یک‌بار لود می‌کند و promise را بین همهٔ صداکننده‌ها مشترک می‌گذارد. |
+| `withEitaa(setup): () => void` | اجرای `setup` به‌محض آماده‌شدن SDK؛ خروجی یک disposer ایدمپوتنت است. |
+| `LoadEitaaOptions.nonce` | رشتهٔ CSP nonce برای اسکریپت تزریقی. |
+| `LoadEitaaOptions.timeoutMs` | **منسوخ و نادیده گرفته می‌شود.** لودر دیگر مهلت مرگبار ندارد. |
 
-</div>
+قواعد لودر:
 
-```ts
-function loadEitaa(options?: LoadEitaaOptions): Promise<EitaaWebApp>;
-
-interface LoadEitaaOptions {
-  nonce?: string;      // CSP nonce برای اسکریپت تزریقی
-  timeoutMs?: number;  // پیش‌فرض 15000
-}
-```
-
-<div dir="rtl" align="right">
-
-SDK را **یک‌بار** لود می‌کند و promise را بین همهٔ صداکننده‌ها مشترک می‌گذارد. اگر `<script>` با همان `SDK_URL` از قبل وجود داشته باشد (مثلاً کارِ `EitaaScript`) دوباره استفاده می‌شود؛ وگرنه یک اسکریپت `async` تزریق می‌کند. `crossOrigin` هرگز ست نمی‌شود، چون سرور رسمی هدر CORS نمی‌دهد. تلاشِ شکست‌خورده یا timeout فراموش می‌شود تا صدای بعدی retry کند.
-
-- **پارامترها:** `nonce` برای CSP؛ `timeoutMs` برای مهلت لود (پیش‌فرض ۱۵ ثانیه).
-- **خروجی:** `Promise<EitaaWebApp>`.
-- **خطا:** روی سرور یا شکست لود، reject می‌شود (`'[eitaa] …'`).
-
-</div>
-
-```ts
-import { loadEitaa } from '@eitaa/webapp-kit';
-
-const webApp = await loadEitaa();
-webApp.ready();
-```
-
-<div dir="rtl" align="right">
-
-#### `withEitaa`
-
-</div>
-
-```ts
-function withEitaa(setup: (webApp: EitaaWebApp) => (() => void) | void): () => void;
-```
-
-<div dir="rtl" align="right">
-
-`setup` را با SDK اجرا می‌کند: اگر SDK لود شده باشد **همان لحظه به‌صورت sync** (بدون flicker در navigation)، وگرنه بعد از لود. خروجی یک disposer است که یا setupِ در انتظار را لغو می‌کند یا cleanupِ برگشتی از setup را اجرا می‌کند. شکست لود، قابلیت را خاموش می‌گذارد؛ برای دیدن خطا، `loadEitaa()` را صدا بزنید.
-
-- **پارامتر:** `setup` — تابعی که در صورت نیاز یک cleanup برمی‌گرداند.
-- **خروجی:** `() => void` — لغوکننده/پاک‌کننده.
-
-</div>
-
-```ts
-import { withEitaa } from '@eitaa/webapp-kit';
-
-const dispose = withEitaa((webApp) => {
-  webApp.onEvent('themeChanged', update);
-  return () => webApp.offEvent('themeChanged', update);
-});
-// بعداً:
-dispose();
-```
-
-<div dir="rtl" align="right">
+- اگر `<script>` با همان `SDK_URL` از قبل باشد (مثلاً کارِ `EitaaScript`) دوباره استفاده می‌شود؛ وگرنه اسکریپت `async` تزریق می‌شود.
+- `crossOrigin` هرگز ست نمی‌شود، چون سرور رسمی هدر CORS نمی‌دهد.
+- **بدون مهلت:** کارهای منتظر هرگز دور ریخته نمی‌شوند؛ اسکریپت هر زمان برسد، صف اجرا می‌شود.
+- تنها شکست قطعی اسکریپت reject می‌شود؛ آن تلاش فراموش می‌شود تا صدای بعدی retry کند. `withEitaa` خودش با backoff (۱ تا ۳۰ ثانیه) تلاش مجدد می‌کند.
+- hash لانچ (`tgWebAppData`) در زمان evaluate ماژول نگه داشته می‌شود و اگر router پیش از اجرای SDK پاکش کند، با `replaceState` برگردانده و پس از خوانده‌شدن دوباره تمیز می‌شود.
 
 ### 🗂️ رویدادها
 
-#### `onEitaaEvent`
+`onEitaaEvent(type, handler): () => void` — به یک رویداد SDK گوش می‌دهد و در صورت نیاز منتظر لود می‌ماند. کلیدهای payload در handler شما **camelCase** هستند. خروجی unsubscribe است و صدا زدنش پیش از لود SDK هم بی‌خطر است.
 
-</div>
+> ⚠️ اگر handler وسط اجرای رویداد خودش را unsubscribe کند، به‌دلیل رفتار پیمایش آرایه در SDK ممکن است listener بعدی آن رویداد را از دست بدهد. برای منطق حساس، unsubscribe را به تأخیر بیندازید (مثلاً در `queueMicrotask`).
 
-```ts
-function onEitaaEvent<K extends WebAppEventType>(
-  type: K,
-  handler: EitaaEventHandler<K>,
-): () => void;
-```
+جدول کامل رویدادها (payloadها در kit به camelCase تبدیل می‌شوند):
 
-<div dir="rtl" align="right">
-
-به یک رویداد SDK گوش می‌دهد و در صورت نیاز منتظر لود SDK می‌ماند. کلیدهای payload در handler شما **camelCase** هستند (مثلاً `buttonId` به‌جای `button_id`). خروجی یک unsubscribe است که حتی پیش از لود SDK هم صدا زدنش بی‌خطر است.
-
-- **پارامترها:** `type` — نام رویداد؛ `handler` — دریافت‌کنندهٔ payload با تایپ دقیق.
-- **خروجی:** `() => void` — لغو اشتراک.
-
-جدول کامل رویدادها (۳۶ مورد؛ payloadها در kit به camelCase تبدیل می‌شوند):
-
-| رویداد | payload (camelCase) | توضیح |
+| رویداد | payload | توضیح کوتاه |
 | --- | --- | --- |
-| `themeChanged` | — | تم تغییر کرد؛ `themeParams`/`colorScheme` را بخوانید |
-| `viewportChanged` | `{ isStateStable }` | تغییر اندازه؛ `isStateStable` یعنی پایان تغییر |
-| `activated` | — | برنامک فعال/فوکوس شد |
-| `deactivated` | — | برنامک غیرفعال/مینیمایز شد |
-| `safeAreaChanged` | — | safe area دستگاه تغییر کرد |
-| `contentSafeAreaChanged` | — | safe area محتوای ایتا تغییر کرد |
-| `mainButtonClicked` | — | دکمهٔ اصلی فشرده شد |
-| `secondaryButtonClicked` `[SDK-only]` | — | دکمهٔ ثانویه فشرده شد |
-| `backButtonClicked` | — | دکمهٔ بازگشت فشرده شد |
-| `settingsButtonClicked` | — | آیتم تنظیمات فشرده شد |
-| `popupClosed` | `{ buttonId: string \| null }` | پاپ‌آپ بسته شد؛ `null` یعنی دکمه‌ای فشرده نشد |
-| `qrTextReceived` | `{ data: string \| null }` | متن QR خوانده شد |
-| `scanQrPopupClosed` | — | اسکنر QR توسط کاربر بسته شد |
-| `writeAccessRequested` | `{ status: 'allowed' \| 'cancelled' }` | درخواست دسترسی ارسال تمام شد |
-| `contactRequested` | `RequestedContact` | درخواست شماره تمام شد |
-| `fullscreenChanged` | — | ورود/خروج از تمام‌صفحه |
-| `fullscreenFailed` | `{ error }` | شکست درخواست تمام‌صفحه |
-| `homeScreenAdded` | — | به صفحهٔ اصلی اضافه شد |
-| `homeScreenChecked` | `{ status: HomeScreenStatus }` | وضعیت صفحهٔ اصلی بررسی شد |
-| `speakerChanged` `[SDK-only]` | — | خروجی صدا جابه‌جا شد |
-| `speakerFailed` `[SDK-only]` | `{ error }` | شکست تغییر بلندگو |
-| `fileDownloadRequested` `[SDK-only]` | `{ status: 'downloading' \| 'cancelled' }` | درخواست دانلود تمام شد |
-| `biometricManagerUpdated` `[SDK-only]` | — | وضعیت بیومتریک به‌روز شد |
-| `biometricAuthRequested` `[SDK-only]` | `{ isAuthenticated, biometricToken? }` | احراز بیومتریک تمام شد |
-| `biometricTokenUpdated` `[SDK-only]` | `{ isUpdated }` | توکن بیومتریک ذخیره/حذف شد |
-| `accelerometerStarted` `[SDK-only]` | — | شتاب‌سنج شروع شد |
-| `accelerometerStopped` `[SDK-only]` | — | شتاب‌سنج متوقف شد |
-| `accelerometerChanged` `[SDK-only]` | — | دادهٔ شتاب‌سنج تغییر کرد |
-| `accelerometerFailed` `[SDK-only]` | `{ error }` | خطای شتاب‌سنج |
-| `deviceOrientationStarted` `[SDK-only]` | — | جهت‌یاب شروع شد |
-| `deviceOrientationStopped` `[SDK-only]` | — | جهت‌یاب متوقف شد |
-| `deviceOrientationChanged` `[SDK-only]` | — | دادهٔ جهت‌یاب تغییر کرد |
-| `deviceOrientationFailed` `[SDK-only]` | `{ error }` | خطای جهت‌یاب |
-| `gyroscopeStarted` `[SDK-only]` | — | ژیروسکوپ شروع شد |
-| `gyroscopeStopped` `[SDK-only]` | — | ژیروسکوپ متوقف شد |
-| `gyroscopeChanged` `[SDK-only]` | — | دادهٔ ژیروسکوپ تغییر کرد |
-| `gyroscopeFailed` `[SDK-only]` | `{ error }` | خطای ژیروسکوپ |
-
-</div>
-
-```ts
-import { onEitaaEvent } from '@eitaa/webapp-kit';
-
-const off = onEitaaEvent('popupClosed', ({ buttonId }) => {
-  console.log('Pressed:', buttonId); // string | null
-});
-off();
-```
-
-<div dir="rtl" align="right">
+| `themeChanged` | — | تم تغییر کرد؛ `themeParams` و `colorScheme` را بخوانید. |
+| `viewportChanged` | `{ isStateStable }` | تغییر اندازه؛ `isStateStable` یعنی پایان تغییر. |
+| `activated` | — | برنامک فعال یا فوکوس شد. |
+| `deactivated` | — | برنامک غیرفعال یا مینیمایز شد. |
+| `safeAreaChanged` | — | safe area دستگاه تغییر کرد. |
+| `contentSafeAreaChanged` | — | safe area محتوای ایتا تغییر کرد. |
+| `mainButtonClicked` | — | دکمهٔ اصلی فشرده شد. |
+| `secondaryButtonClicked` `[SDK-only]` | — | دکمهٔ ثانویه فشرده شد. |
+| `backButtonClicked` | — | دکمهٔ بازگشت فشرده شد. |
+| `settingsButtonClicked` | — | آیتم تنظیمات فشرده شد. |
+| `popupClosed` | `{ buttonId }` | پاپ‌آپ بسته شد؛ `null` یعنی دکمه‌ای فشرده نشد. |
+| `qrTextReceived` | `{ data }` | متن QR خوانده شد. |
+| `scanQrPopupClosed` | — | اسکنر QR توسط کاربر بسته شد. |
+| `writeAccessRequested` | `{ status }` | درخواست دسترسی ارسال تمام شد. |
+| `contactRequested` | `RequestedContact` | درخواست شماره تمام شد. |
+| `fullscreenChanged` | — | ورود یا خروج از تمام‌صفحه. |
+| `fullscreenFailed` | `{ error }` | شکست درخواست تمام‌صفحه. |
+| `homeScreenAdded` | — | به صفحهٔ اصلی اضافه شد. |
+| `homeScreenChecked` | `{ status }` | وضعیت صفحهٔ اصلی بررسی شد. |
+| `speakerChanged` `[SDK-only]` | — | خروجی صدا جابه‌جا شد. |
+| `speakerFailed` `[SDK-only]` | `{ error }` | شکست تغییر بلندگو. |
+| `fileDownloadRequested` `[SDK-only]` | `{ status }` | درخواست دانلود تمام شد. |
+| `biometricManagerUpdated` `[SDK-only]` | — | وضعیت بیومتریک به‌روز شد. |
+| `biometricAuthRequested` `[SDK-only]` | `{ isAuthenticated, biometricToken? }` | احراز بیومتریک تمام شد. |
+| `biometricTokenUpdated` `[SDK-only]` | `{ isUpdated }` | توکن بیومتریک ذخیره یا حذف شد. |
+| `accelerometerStarted` `[SDK-only]` | — | شتاب‌سنج شروع شد. |
+| `accelerometerStopped` `[SDK-only]` | — | شتاب‌سنج متوقف شد. |
+| `accelerometerChanged` `[SDK-only]` | — | دادهٔ شتاب‌سنج تغییر کرد. |
+| `accelerometerFailed` `[SDK-only]` | `{ error }` | خطای شتاب‌سنج. |
+| `deviceOrientationStarted` `[SDK-only]` | — | جهت‌یاب شروع شد. |
+| `deviceOrientationStopped` `[SDK-only]` | — | جهت‌یاب متوقف شد. |
+| `deviceOrientationChanged` `[SDK-only]` | — | دادهٔ جهت‌یاب تغییر کرد. |
+| `deviceOrientationFailed` `[SDK-only]` | `{ error }` | خطای جهت‌یاب. |
+| `gyroscopeStarted` `[SDK-only]` | — | ژیروسکوپ شروع شد. |
+| `gyroscopeStopped` `[SDK-only]` | — | ژیروسکوپ متوقف شد. |
+| `gyroscopeChanged` `[SDK-only]` | — | دادهٔ ژیروسکوپ تغییر کرد. |
+| `gyroscopeFailed` `[SDK-only]` | `{ error }` | خطای ژیروسکوپ. |
 
 ### 🪟 پنجره و چرخهٔ حیات
 
-#### `eitaaReady`
-
-</div>
-
-```ts
-function eitaaReady(): void;
-```
-
-<div dir="rtl" align="right">
-
-placeholder لودینگ ایتا را مخفی می‌کند. وقتی اولین UI معنادار شما آمادهٔ نمایش است صدایش بزنید.
-
-</div>
-
-#### `eitaaExpand`
-
-</div>
-
-```ts
-function eitaaExpand(): void;
-```
-
-<div dir="rtl" align="right">
-
-برنامک را به حداکثر ارتفاع گسترش می‌دهد.
-
-</div>
-
-#### `eitaaClose`
-
-</div>
-
-```ts
-function eitaaClose(options?: CloseOptions): void;
-
-interface CloseOptions {
-  returnBack?: boolean; // [SDK-only] بازگشت به activity قبلی پس از بستن
-}
-```
-
-<div dir="rtl" align="right">
-
-برنامک را می‌بندد. `returnBack` فقط در سورس SDK است و در سایت مستندات نیامده.
-
-</div>
-
-#### `eitaaSetHeaderColor`
-
-</div>
-
-```ts
-function eitaaSetHeaderColor(color: string): void;
-```
-
-<div dir="rtl" align="right">
-
-رنگ هدر را تنظیم می‌کند: `#RRGGBB` یا `bg_color` یا `secondary_bg_color`.
-
-</div>
-
-#### `eitaaSetBackgroundColor`
-
-</div>
-
-```ts
-function eitaaSetBackgroundColor(color: string): void;
-```
-
-<div dir="rtl" align="right">
-
-رنگ پس‌زمینه را تنظیم می‌کند: `#RRGGBB` یا `bg_color` یا `secondary_bg_color`.
-
-</div>
-
-#### `eitaaSetBottomBarColor`
-
-</div>
-
-```ts
-function eitaaSetBottomBarColor(color: string): void;
-```
-
-<div dir="rtl" align="right">
-
-رنگ نوار پایین را تنظیم می‌کند: `#RRGGBB` یا `bg_color` یا `secondary_bg_color`.
-
-</div>
-
-#### `eitaaSetClosingConfirmation`
-
-</div>
-
-```ts
-function eitaaSetClosingConfirmation(isEnabled: boolean): void;
-```
-
-<div dir="rtl" align="right">
-
-پرامپت «مطمئنید می‌خواهید ببندید؟» را روشن/خاموش می‌کند.
-
-</div>
-
-#### `eitaaSetVerticalSwipes`
-
-</div>
-
-```ts
-function eitaaSetVerticalSwipes(isEnabled: boolean): void;
-```
-
-<div dir="rtl" align="right">
-
-بستن/مینیمایز با سوایپ عمودی را روشن/خاموش می‌کند. SDK خودش در ابتدا خاموشش می‌کند.
-
-</div>
-
-#### `eitaaSetWindowSecure`
-
-</div>
-
-```ts
-function eitaaSetWindowSecure(isEnabled: boolean): void;
-```
-
-<div dir="rtl" align="right">
-
-جلوگیری از اسکرین‌شات/ضبط صفحه را روشن/خاموش می‌کند.
-
-</div>
-
-#### `eitaaSetOrientationLock`
-
-</div>
-
-```ts
-function eitaaSetOrientationLock(isLocked: boolean): void;
-```
-
-<div dir="rtl" align="right">
-
-قفل چرخش صفحه را روشن/خاموش می‌کند.
-
-</div>
-
-#### `eitaaSetFullscreen`
-
-</div>
-
-```ts
-function eitaaSetFullscreen(isFullscreen: boolean): void;
-```
-
-<div dir="rtl" align="right">
-
-ورود/خروج از حالت تمام‌صفحه. **نیازمند SDK ‎`>= 1.3`**. نتیجه به‌صورت رویدادهای `fullscreenChanged` / `fullscreenFailed` می‌رسد.
-
-</div>
-
-#### `eitaaToggleSpeaker`
-
-</div>
-
-```ts
-function eitaaToggleSpeaker(): void;
-```
-
-<div dir="rtl" align="right">
-
-جابه‌جایی خروجی صدا بین بلندگو و earpiece. **نیازمند SDK ‎`>= 1.6`**.
-
-</div>
-
-#### `eitaaAddToHomeScreen`
-
-</div>
-
-```ts
-function eitaaAddToHomeScreen(): void;
-```
-
-<div dir="rtl" align="right">
-
-درخواست افزودن میان‌بر برنامک به صفحهٔ اصلی دستگاه. **نیازمند SDK ‎`>= 1.3`**.
-
-</div>
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `eitaaReady()` | placeholder لودینگ ایتا را مخفی می‌کند؛ وقتی اولین UI معنادار آماده است صدایش بزنید. |
+| `eitaaExpand()` | برنامک را به حداکثر ارتفاع گسترش می‌دهد. |
+| `eitaaClose(options?)` | برنامک را می‌بندد؛ `returnBack` `[SDK-only]` به activity قبلی برمی‌گردد. |
+| `eitaaSetHeaderColor(color)` | رنگ هدر: `#RRGGBB` یا `bg_color` یا `secondary_bg_color`. |
+| `eitaaSetBackgroundColor(color)` | رنگ پس‌زمینه با همان مقادیر پذیرفته‌شده. |
+| `eitaaSetBottomBarColor(color)` | رنگ نوار پایین با همان مقادیر پذیرفته‌شده. |
+| `eitaaSetClosingConfirmation(isEnabled)` | پرامپت «مطمئنید می‌خواهید ببندید؟» را روشن یا خاموش می‌کند. |
+| `eitaaSetVerticalSwipes(isEnabled)` | بستن و مینیمایز با سوایپ عمودی؛ SDK خودش ابتدا خاموشش می‌کند. |
+| `eitaaSetWindowSecure(isEnabled)` | جلوگیری از اسکرین‌شات و ضبط صفحه. |
+| `eitaaSetOrientationLock(isLocked)` | قفل چرخش صفحه. |
+| `eitaaSetFullscreen(isFullscreen)` | ورود یا خروج از تمام‌صفحه — **SDK ≥ 1.3**؛ نتیجه با `fullscreenChanged` یا `fullscreenFailed` می‌رسد. |
+| `eitaaToggleSpeaker()` | جابه‌جایی صدا بین بلندگو و earpiece — **SDK ≥ 1.6**. |
+| `eitaaAddToHomeScreen()` | درخواست افزودن میان‌بر به صفحهٔ اصلی — **SDK ≥ 1.3**. |
 
 ### 🔘 دکمه‌ها
 
-#### `eitaaSetButton`
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `eitaaSetButton(name, params)` | پارامترهای camelCase را روی `MainButton` یا `SecondaryButton` اعمال می‌کند؛ فیلدهای `undefined` دست‌نخورده می‌مانند. |
+| `eitaaSetButtonLoading(name, isLoading)` | اسپینر لودینگ را نشان یا پنهان می‌کند. |
 
-</div>
+قواعد `BottomButtonParams`:
 
-```ts
-type BottomButtonName = 'MainButton' | 'SecondaryButton';
-
-function eitaaSetButton(name: BottomButtonName, params: BottomButtonParams): void;
-
-interface BottomButtonParams {
-  text?: string;                              // ۱ تا ۶۴ کاراکتر
-  color?: string | false | null;              // #RRGGBB؛ false/null = رنگ پیش‌فرض تم
-  textColor?: string | false | null;          // #RRGGBB؛ false/null = رنگ پیش‌فرض تم
-  isActive?: boolean;                         // قابل کلیک بودن
-  isVisible?: boolean;                        // نمایش؛ نیازمند text غیرخالی
-  position?: 'left' | 'right' | 'top' | 'bottom'; // فقط دکمهٔ ثانویه
-  hasShineEffect?: boolean;                   // افکت درخشش؛ فقط ثانویه
-}
-```
-
-<div dir="rtl" align="right">
-
-پارامترهای camelCase را روی دکمهٔ پایین اعمال می‌کند. فیلدهای `undefined` دست‌نخورده می‌مانند. متدهایی به نام `setColor`/`setTextColor` در SDK وجود ندارند؛ همه‌چیز با `setParams` انجام می‌شود.
-
-- **پارامترها:** `name` — کدام دکمه؛ `params` — جدول بالا.
-
-</div>
-
-#### `eitaaSetButtonLoading`
-
-</div>
-
-```ts
-function eitaaSetButtonLoading(name: BottomButtonName, isLoading: boolean): void;
-```
-
-<div dir="rtl" align="right">
-
-اسپینر لودینگ دکمه را نشان/پنهان می‌کند (`showProgress`/`hideProgress`).
-
-</div>
+| فیلد | توضیح کوتاه |
+| --- | --- |
+| `text` | ۱ تا ۶۴ کاراکتر؛ برای نمایش باید غیرخالی باشد. |
+| `color` / `textColor` | `#RRGGBB`؛ مقدار `false` یا `null` رنگ را به پیش‌فرض تم برمی‌گرداند. |
+| `isActive` | قابل کلیک بودن. |
+| `isVisible` | نمایش دکمه. |
+| `position` | `'left' \| 'right' \| 'top' \| 'bottom'` — فقط دکمهٔ ثانویه. |
+| `hasShineEffect` | افکت درخشش — فقط دکمهٔ ثانویه. |
 
 ### 💬 پاپ‌آپ‌ها
 
-#### `eitaaShowAlert`
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `eitaaShowAlert(message, options?)` | هشدار ساده؛ پس از بسته‌شدن resolve می‌شود. خارج از ایتا فوراً resolve. |
+| `eitaaShowConfirm(message, options?)` | تأیید ساده؛ `true` یا `false`. خارج از ایتا `false`. |
+| `eitaaShowPopup(params, options?)` | پاپ‌آپ چنددکمه‌ای؛ `id` دکمهٔ فشرده‌شده یا `undefined`. |
+| `eitaaShowScanQrPopup(params, onScan)` | اسکنر QR؛ callback-based چون یک جلسه چند اسکن می‌دهد.返回 `true` از `onScan` اسکنر را می‌بندد. |
+| `eitaaCloseScanQrPopup()` | اسکنر QR را می‌بندد. |
 
-</div>
+`options` از نوع `{ timeoutMs?: number }` است:
 
-```ts
-function eitaaShowAlert(message: string): Promise<void>;
-```
+- پیش‌فرض `0` یعنی بی‌نهایت منتظر می‌ماند، چون UI.native منطقاً منتظر کاربر است.
+- با مقدار مثبت، اگر callback هرگز صدا نشود (bridge گیرکرده) promise به‌جای hang شدن reject می‌شود.
+- callback تکراری نادیده گرفته می‌شود و خطای همزمان SDK به reject تبدیل می‌شود.
 
-<div dir="rtl" align="right">
-
-هشدار سادهٔ native. وقتی بسته شد resolve می‌شود. خارج از ایتا فوراً resolve می‌شود.
-
-</div>
-
-#### `eitaaShowConfirm`
-
-</div>
-
-```ts
-function eitaaShowConfirm(message: string): Promise<boolean>;
-```
-
-<div dir="rtl" align="right">
-
-تأیید سادهٔ native. اگر کاربر تأیید کند `true`، وگرنه `false`. خارج از ایتا `false`.
-
-</div>
-
-#### `eitaaShowPopup`
-
-</div>
-
-```ts
-function eitaaShowPopup(params: PopupParams): Promise<string | undefined>;
-
-interface PopupParams {
-  title?: string;          // ۰ تا ۶۴ کاراکتر
-  message: string;         // ۱ تا ۲۵۶ کاراکتر — الزامی
-  buttons?: PopupButton[]; // ۱ تا ۳ دکمه؛ پیش‌فرض [{ type: 'close' }]
-}
-
-interface PopupButton {
-  id?: string;   // ۰ تا ۶۴ کاراکتر؛ در callback و popupClosed برمی‌گردد
-  type?: 'default' | 'ok' | 'close' | 'cancel' | 'destructive';
-  text?: string; // برای 'default' و 'destructive' الزامی؛ برای بقیه نادیده گرفته می‌شود
-}
-```
-
-<div dir="rtl" align="right">
-
-پاپ‌آپ native با چند دکمه. خروجی، `id` دکمهٔ فشرده‌شده یا `undefined` اگر بسته شد. مقادیر نامعتبر باعث throw شدن خودِ SDK می‌شوند.
-
-</div>
-
-```ts
-const buttonId = await eitaaShowPopup({
-  title: 'تایید عملیات',
-  message: 'آیا مطمئن هستید؟',
-  buttons: [
-    { id: 'confirm', type: 'default', text: 'تایید' },
-    { id: 'cancel', type: 'cancel' },
-  ],
-});
-if (buttonId === 'confirm') console.log('کاربر تایید کرد');
-```
-
-<div dir="rtl" align="right">
-
-#### `eitaaShowScanQrPopup`
-
-</div>
-
-```ts
-function eitaaShowScanQrPopup(
-  params: ScanQrPopupParams,
-  onScan: (data: string | null) => boolean | void,
-): void;
-
-interface ScanQrPopupParams {
-  text?: string; // متن زیر عنوان «اسکن QR» — ۰ تا ۶۴ کاراکتر
-}
-```
-
-<div dir="rtl" align="right">
-
-اسکنر QR را باز می‌کند. چون یک جلسه می‌تواند چند اسکن تحویل دهد، callback-based نگه داشته شده؛ اگر از `onScan` مقدار `true` برگردانید، اسکنر بسته می‌شود. `data` وقتی payload غایب باشد `null` است.
-
-</div>
-
-#### `eitaaCloseScanQrPopup`
-
-</div>
-
-```ts
-function eitaaCloseScanQrPopup(): void;
-```
-
-<div dir="rtl" align="right">
-
-اسکنر QR را می‌بندد.
-
-</div>
+قواعد `PopupParams`: `title` حداکثر ۶۴ کاراکتر، `message` الزامی و ۱ تا ۲۵۶ کاراکتر، `buttons` یک تا سه دکمه با `type` یکی از `default`، `ok`، `close`، `cancel` یا `destructive`. فیلد `text` فقط برای `default` و `destructive` الزامی است. مقادیر نامعتبر باعث throw شدن خودِ SDK می‌شوند.
 
 ### 📳 بازخورد لمسی
 
-#### `eitaaHapticImpact`
-
-</div>
-
-```ts
-type HapticImpactStyle = 'light' | 'medium' | 'heavy' | 'rigid' | 'soft';
-
-function eitaaHapticImpact(style?: HapticImpactStyle): void; // پیش‌فرض 'medium'
-```
-
-<div dir="rtl" align="right">
-
-بازخورد ضربه. مقدار نامعتبر باعث throw شدن SDK می‌شود.
-
-</div>
-
-#### `eitaaHapticNotification`
-
-</div>
-
-```ts
-type HapticNotificationType = 'error' | 'success' | 'warning';
-
-function eitaaHapticNotification(type: HapticNotificationType): void;
-```
-
-<div dir="rtl" align="right">
-
-بازخورد اعلان (موفقیت/خطا/هشدار).
-
-</div>
-
-#### `eitaaHapticSelection`
-
-</div>
-
-```ts
-function eitaaHapticSelection(): void;
-```
-
-<div dir="rtl" align="right">
-
-بازخورد تغییر انتخاب. فقط هنگام **تغییر** انتخاب (مثلاً اسکرول یک picker) استفاده کنید، نه هنگام تأیید آن.
-
-</div>
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `eitaaHapticImpact(style?)` | بازخورد ضربه: `light`، `medium` (پیش‌فرض)، `heavy`، `rigid`، `soft`. |
+| `eitaaHapticNotification(type)` | بازخورد اعلان: `success`، `error`، `warning`. |
+| `eitaaHapticSelection()` | بازخورد تغییر انتخاب؛ فقط هنگام تغییر (مثلاً اسکرول picker)، نه هنگام تأیید. |
 
 ### 🔗 لینک، دانلود و اشتراک‌گذاری
 
-#### `eitaaOpenLink`
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `eitaaOpenLink(url, options?)` | لینک خارجی را باز می‌کند؛ `tryInstantView` و `tryBrowser` (نیازمند SDK ≥ 1.3). |
+| `eitaaOpenEitaaLink(url, options?)` | لینک `eitaa.com` را داخل ایتا باز می‌کند؛ `forceRequest` `[SDK-only]`. |
+| `eitaaDownloadFile(params)` | دانلود فایل با `url` (HTTPS) و `fileName` — **SDK ≥ 1.4**؛ خارج از ایتا `false`. |
+| `buildEitaaShareUrl(url, text?)` | لینک اشتراک را می‌سازد؛ خالص و SSR-safe. |
+| `eitaaShare(url, text?)` | دیالوگ اشتراک را باز می‌کند؛ برای اشتراک متن تنها، خودِ متن را جای `url` بدهید. |
+| `buildEitaaAppLink(options)` | دیپ‌لینک برنامک با `username`، `shortName`، `startParam` و `buttonText`؛ خالص و SSR-safe. |
+| `getEitaaStartParam()` | پارامتر ورودی؛ اول `initDataUnsafe.start_param` و در نبودش `?tgWebAppStartParam=`. |
 
-</div>
-
-```ts
-function eitaaOpenLink(url: string, options?: OpenLinkOptions): void;
-
-interface OpenLinkOptions {
-  tryInstantView?: boolean; // تلاش برای Instant View
-  tryBrowser?: boolean;     // تلاش برای مرورگر خارجی — نیازمند SDK >= 1.3
-}
-```
-
-<div dir="rtl" align="right">
-
-لینک خارجی را باز می‌کند. **درگاه پرداخت الزاماً باید با این تابع و `tryBrowser: true` و در پاسخ به تعامل کاربر باز شود.**
-
-</div>
-
-#### `eitaaOpenEitaaLink`
-
-</div>
-
-```ts
-function eitaaOpenEitaaLink(url: string, options?: OpenEitaaLinkOptions): void;
-
-interface OpenEitaaLinkOptions {
-  forceRequest?: boolean; // [SDK-only] اجبار به باز کردن با request
-}
-```
-
-<div dir="rtl" align="right">
-
-لینک `eitaa.com` را داخل خود ایتا باز می‌کند.
-
-</div>
-
-#### `eitaaDownloadFile`
-
-</div>
-
-```ts
-function eitaaDownloadFile(params: DownloadFileParams): Promise<boolean>;
-
-interface DownloadFileParams {
-  url: string;      // HTTPS — الزامی
-  fileName: string; // نام فایل با پسوند — الزامی
-}
-```
-
-<div dir="rtl" align="right">
-
-درخواست دانلود فایل. **نیازمند SDK ‎`>= 1.4`**. وقتی دانلود شروع شود `true` resolve می‌شود؛ خارج از ایتا `false`.
-
-</div>
-
-#### `buildEitaaShareUrl`
-
-</div>
-
-```ts
-function buildEitaaShareUrl(url: string, text?: string): string;
-```
-
-<div dir="rtl" align="right">
-
-لینک اشتراک‌گذاری را به‌صورت **خالص و SSR-safe** می‌سازد. خروجی: `https://eitaa.com/share/url?url=…&text=…`.
-
-</div>
-
-#### `eitaaShare`
-
-</div>
-
-```ts
-function eitaaShare(url: string, text?: string): void;
-```
-
-<div dir="rtl" align="right">
-
-دیالوگ اشتراک را باز می‌کند. برای اشتراک **متن فقط**، خودِ متن را به‌جای `url` بدهید.
-
-</div>
-
-```ts
-eitaaShare('سلام! این یک پیام از برنامک من است.');
-eitaaShare('https://example.com/product/123', 'این محصول را ببینید:');
-```
-
-<div dir="rtl" align="right">
-
-#### `buildEitaaAppLink`
-
-</div>
-
-```ts
-function buildEitaaAppLink(options: EitaaAppLinkOptions): string;
-
-interface EitaaAppLinkOptions {
-  username: string;    // نام کاربری برنامک بدون @
-  shortName?: string;  // نام کوتاه مینی‌اپ
-  startParam?: string; // به‌صورت startParam به برنامک می‌رسد
-  buttonText?: string; // برچسب دکمهٔ شیشه‌ای
-}
-```
-
-<div dir="rtl" align="right">
-
-دیپ‌لینک برنامک/مینی‌اپ را با دکمهٔ شیشه‌ای (`btn`) و دادهٔ ورودی (`startapp`) می‌سازد. خالص و SSR-safe.
-
-</div>
-
-```ts
-const link = buildEitaaAppLink({
-  username: 'store_app',
-  shortName: 'app',
-  startParam: 'product_123',
-  buttonText: 'باز کردن',
-});
-// → https://eitaa.com/store_app/app?startapp=product_123&btn=...
-```
-
-<div dir="rtl" align="right">
-
-#### `getEitaaStartParam`
-
-</div>
-
-```ts
-function getEitaaStartParam(): string | undefined;
-```
-
-<div dir="rtl" align="right">
-
-پارامتر ورودیِ دیپ‌لینک. اول از `initDataUnsafe.start_param` می‌خواند و اگر نبود، به `?tgWebAppStartParam=` در URL برمی‌گردد.
-
-</div>
+> 💳 **درگاه پرداخت الزاماً** با `eitaaOpenLink(url, { tryBrowser: true })` و در پاسخ به تعامل کاربر باز شود.
 
 ### 🔐 دسترسی‌ها
 
-#### `eitaaRequestWriteAccess`
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `eitaaRequestWriteAccess()` | اجازهٔ ارسال پیام از برنامک به کاربر؛ خارج از ایتا `false`. |
+| `eitaaRequestContact()` | درخواست شمارهٔ تلفن؛ خروجی `{ isShared, contact? }`. |
+| `eitaaCheckHomeScreenStatus()` | وضعیت میان‌بر: `unsupported`، `unknown`، `added`، `missed` — **SDK ≥ 1.3**. |
+| `eitaaInvokeCustomMethod(method, params?)` | متد سفارشی سمت سرور `[SDK-only]`؛ با رشتهٔ خطای SDK reject می‌شود. |
 
-</div>
+> 🔐 مقدار `contact.response` امضاشده است و باید مثل `initData` در سرور اعتبارسنجی شود. به `responseUnsafe` هرگز اعتماد نکنید و شماره را تنها عامل ورود قرار ندهید.
 
-```ts
-function eitaaRequestWriteAccess(): Promise<boolean>;
-```
+### 🧭 سنسورها — SDK ≥ 1.3
 
-<div dir="rtl" align="right">
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `watchEitaaAccelerometer(onChange, options?)` | شتاب‌سنج بر حسب m/s²؛ خروجی تابع stop. |
+| `watchEitaaGyroscope(onChange, options?)` | ژیروسکوپ بر حسب rad/s؛ خروجی تابع stop. |
+| `watchEitaaDeviceOrientation(onChange, options?)` | جهت دستگاه بر حسب رادیان؛ `needAbsolute` برای جهت مطلق. |
 
-از کاربر می‌خواهد اجازه دهد برنامک به او پیام بدهد. خارج از ایتا `false`.
+قواعد مشترک: `refreshRate` بین ۲۰ تا ۱۰۰۰ میلی‌ثانیه (پیش‌فرض ۱۰۰۰). سنسور مشترک است، پس گزینه‌های اولین watcher تا توقف آخرین watcher اعمال می‌شود. مقادیر `null` تا اولین خواندن فیلتر می‌شوند.
 
-</div>
+> ⚠️ رویدادهای `*Failed` در watcherها مصرف نمی‌شوند. برای دیدن خطا (مثلاً رد شدن مجوز) خودتان با `onEitaaEvent('accelerometerFailed', …)` گوش بدهید.
 
-#### `eitaaRequestContact`
+### 🫆 بیومتریک — اندروید، SDK ≥ 1.6
 
-</div>
+ابتدا `eitaaInitBiometric()` را صدا بزنید؛ سایر توابع به manager مقداردهی‌شده نیاز دارند.
 
-```ts
-function eitaaRequestContact(): Promise<ContactResult>;
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `eitaaInitBiometric()` | مقداردهی اولیه و بازگرداندن `BiometricState`؛ در نبود پشتیبانی `undefined`. |
+| `eitaaRequestBiometricAccess(reason?)` | درخواست دسترسی؛ `reason` حداکثر ۱۲۸ کاراکتر. |
+| `eitaaAuthenticateBiometric(reason?)` | احراز با اثر انگشت یا چهره؛ خروجی `{ isAuthenticated, token? }`. |
+| `eitaaUpdateBiometricToken(token)` | ذخیرهٔ توکن در secure storage (حداکثر ۱۰۲۴ کاراکتر)؛ رشتهٔ خالی حذفش می‌کند. |
+| `eitaaOpenBiometricSettings()` | باز کردن تنظیمات دسترسی؛ **فقط در پاسخ مستقیم به تعامل کاربر**. |
 
-interface ContactResult {
-  isShared: boolean;
-  contact?: RequestedContact; // response را در سرور اعتبارسنجی کنید
-}
-```
-
-<div dir="rtl" align="right">
-
-شمارهٔ تلفن کاربر را درخواست می‌کند. **از آن به‌عنوان تنها عامل ورود استفاده نکنید.** `contact.response`.raw امضاشده است و باید مثل `initData` در سرور اعتبارسنجی شود؛ به `responseUnsafe` هرگز اعتماد نکنید.
-
-</div>
-
-#### `eitaaCheckHomeScreenStatus`
-
-</div>
-
-```ts
-type HomeScreenStatus = 'unsupported' | 'unknown' | 'added' | 'missed';
-
-function eitaaCheckHomeScreenStatus(): Promise<HomeScreenStatus>;
-```
-
-<div dir="rtl" align="right">
-
-وضعیت میان‌بر صفحهٔ اصلی را بررسی می‌کند. **نیازمند SDK ‎`>= 1.3`**. خارج از ایتا `'unsupported'`.
-
-</div>
-
-#### `eitaaInvokeCustomMethod`
-
-</div>
-
-```ts
-function eitaaInvokeCustomMethod(
-  method: string,
-  params?: Record<string, unknown>,
-): Promise<unknown>;
-```
-
-<div dir="rtl" align="right">
-
-یک متد سفارشیِ سمت سرور را صدا می‌زند. `[SDK-only]` — در مستندات عمومی نیست. با رشتهٔ خطای SDK reject می‌شود؛ خارج از ایتا `undefined` resolve می‌شود.
-
-</div>
-
-### 🧭 سنسورها
-
-#### `watchEitaaAccelerometer`
-
-</div>
-
-```ts
-interface MotionReading { x: number; y: number; z: number }
-
-function watchEitaaAccelerometer(
-  onChange: (reading: MotionReading) => void,
-  options?: AccelerometerOptions,
-): () => void;
-
-interface AccelerometerOptions {
-  refreshRate?: number; // ۲۰ تا ۱۰۰۰ میلی‌ثانیه — پیش‌فرض ۱۰۰۰
-}
-```
-
-<div dir="rtl" align="right">
-
-شتاب‌سنج را دنبال می‌کند (m/s²). **نیازمند SDK ‎`>= 1.3`**. سنسور مشترک است: گزینه‌های اولین watcher تا وقتی همهٔ watcherها متوقف شوند اعمال می‌شود. مقادیر `null` تا اولین خواندن فیلتر می‌شوند. خروجی یک stop است.
-
-</div>
-
-#### `watchEitaaGyroscope`
-
-</div>
-
-```ts
-function watchEitaaGyroscope(
-  onChange: (reading: MotionReading) => void,
-  options?: GyroscopeOptions,
-): () => void;
-
-interface GyroscopeOptions {
-  refreshRate?: number; // ۲۰ تا ۱۰۰۰ میلی‌ثانیه — پیش‌فرض ۱۰۰۰
-}
-```
-
-<div dir="rtl" align="right">
-
-ژیروسکوپ را دنبال می‌کند (rad/s). همان قواعد سنسورهای مشترک. **نیازمند SDK ‎`>= 1.3`**.
-
-</div>
-
-#### `watchEitaaDeviceOrientation`
-
-</div>
-
-```ts
-interface OrientationReading {
-  isAbsolute: boolean;
-  alpha: number; // رادیان حول Z
-  beta: number;  // رادیان حول X
-  gamma: number; // رادیان حول Y
-}
-
-function watchEitaaDeviceOrientation(
-  onChange: (reading: OrientationReading) => void,
-  options?: DeviceOrientationOptions,
-): () => void;
-
-interface DeviceOrientationOptions {
-  refreshRate?: number;   // ۲۰ تا ۱۰۰۰ میلی‌ثانیه — پیش‌فرض ۱۰۰۰
-  needAbsolute?: boolean; // جهت مطلق نسبت به شمال مغناطیسی — پیش‌فرض false
-}
-```
-
-<div dir="rtl" align="right">
-
-جهت دستگاه را دنبال می‌کند (رادیان). حتی اگر `needAbsolute: true` بدهید، `isAbsolute` را در خواندن‌ها چک کنید. **نیازمند SDK ‎`>= 1.3`**.
-
-</div>
-
-### 🫆 بیومتریک
-
-> فقط **اندروید**، **SDK ‎`>= 1.6`**. اول `eitaaInitBiometric` را صدا بزنید.
-
-#### `eitaaInitBiometric`
-
-</div>
-
-```ts
-interface BiometricState {
-  isInited: boolean;
-  isBiometricAvailable: boolean;
-  biometricType: 'unknown' | 'finger' | 'face';
-  isAccessRequested: boolean;
-  isAccessGranted: boolean;
-  isBiometricTokenSaved: boolean;
-  deviceId: string;
-}
-
-function eitaaInitBiometric(): Promise<BiometricState | undefined>;
-```
-
-<div dir="rtl" align="right">
-
-manager را مقداردهی اولیه می‌کند و وضعیتش را resolve می‌کند؛ اگر پشتیبانی نشود `undefined`. چون SDK برای managerِ از قبل init شده دوباره callback نمی‌دهد، kit خودش وضعیت را می‌خواند.
-
-</div>
-
-#### `eitaaRequestBiometricAccess`
-
-</div>
-
-```ts
-function eitaaRequestBiometricAccess(reason?: string): Promise<boolean>;
-```
-
-<div dir="rtl" align="right">
-
-درخواست دسترسی بیومتریک. `reason` در پاپ‌آپ نمایش داده می‌شود (حداکثر ۱۲۸ کاراکتر؛ بیشتر باعث throw شدن SDK می‌شود).
-
-</div>
-
-#### `eitaaAuthenticateBiometric`
-
-</div>
-
-```ts
-interface BiometricAuthResult {
-  isAuthenticated: boolean;
-  token?: string; // توکن ذخیره‌شده در صورت موفقیت
-}
-
-function eitaaAuthenticateBiometric(reason?: string): Promise<BiometricAuthResult>;
-```
-
-<div dir="rtl" align="right">
-
-احراز هویت با اثر انگشت/چهره. در شکست، `token` غایب است.
-
-</div>
-
-#### `eitaaUpdateBiometricToken`
-
-</div>
-
-```ts
-function eitaaUpdateBiometricToken(token: string): Promise<boolean>;
-```
-
-<div dir="rtl" align="right">
-
-توکن را در secure storage ذخیره می‌کند (حداکثر ۱۰۲۴ کاراکتر)؛ رشتهٔ خالی آن را حذف می‌کند.
-
-</div>
-
-#### `eitaaOpenBiometricSettings`
-
-</div>
-
-```ts
-function eitaaOpenBiometricSettings(): void;
-```
-
-<div dir="rtl" align="right">
-
-تنظیمات دسترسی بیومتریک را باز می‌کند. **فقط در پاسخ مستقیم به تعامل کاربر** (مثلاً کلیک) صدا بزنید.
-
-</div>
+`BiometricState` شامل `isInited`، `isBiometricAvailable`، `biometricType` (`unknown`، `finger`، `face`)، `isAccessRequested`، `isAccessGranted`، `isBiometricTokenSaved` و `deviceId` است.
 
 ### 📌 ثابت‌ها
 
-#### `SDK_URL`
+`SDK_URL` برابر `https://developer.eitaa.com/eitaa-web-app.js` است. همیشه از همین آدرس لود کنید؛ هرگز self-host یا باندل نکنید.
 
-</div>
+---
 
-```ts
-const SDK_URL = 'https://developer.eitaa.com/eitaa-web-app.js';
-```
+## ⚛️ مرجع هوک‌ها
 
-<div dir="rtl" align="right">
+همهٔ هوک‌ها `'use client'` هستند، بر پایهٔ `useSyncExternalStore` با کش module-level کار می‌کنند، داده را بین mount/unmount و routeهای Next نگه می‌دارند و در SSR و hydration امن‌اند. هوک‌های رویداد و سنسور **صفر re-render** دارند.
 
-آدرس رسمی اسکریپت SDK. همیشه از همین‌جا لود کنید؛ هرگز self-host یا باندل نکنید.
+### کامپوننت و وضعیت پایه
 
-</div>
-
-### 🏷️ تایپ‌های عمومی
-
-همهٔ تایپ‌های رسمی `@eitaa/webapp-types` از ریشهٔ پکیج 재-export می‌شوند و تایپ‌های camelCase مخصوص kit هم کنارشان هستند:
-
-| تایپ | توضیح |
+| عضو | توضیح کوتاه |
 | --- | --- |
-| `EitaaWebApp` | خودِ کنترلر SDK |
-| `WebAppUser` | کاربر با کلیدهای camelCase (`firstName`, `lastName`, `languageCode`, `allowsWriteToPm`) |
-| `WebAppInitData` | init data با کلیدهای camelCase (`authDate`, `queryId`, `chatType`, `chatInstance`, `startParam`, `deviceId`, `hash`) |
-| `ThemeParams` | ۱۵ کلید رنگ با نام camelCase (`bgColor`, `buttonColor`, …) |
-| `SafeAreaInset` | `top`/`bottom`/`left`/`right` |
-| `PopupParams` / `PopupButton` / `ScanQrPopupParams` | پاپ‌آپ و اسکنر QR |
-| `OpenLinkOptions` / `OpenEitaaLinkOptions` / `CloseOptions` / `DownloadFileParams` | لینک و دانلود |
-| `BottomButtonParams` / `BottomButtonName` | دکمه‌های پایین |
-| `AccelerometerOptions` / `GyroscopeOptions` / `DeviceOrientationOptions` | گزینه‌های سنسور |
-| `MotionReading` / `OrientationReading` | خواندن سنسور |
-| `BiometricState` / `BiometricAuthResult` | بیومتریک |
-| `ContactResult` / `RequestedContact` | دسترسی شماره |
-| `HomeScreenStatus` / `HapticImpactStyle` / `HapticNotificationType` | unionهای رسمی |
-| `WebAppEventType` / `EitaaEventPayload<K>` / `EitaaEventHandler<K>` | رویدادها با payload camelCase |
-| `LoadEitaaOptions` / `EitaaAppLinkOptions` | گزینه‌های لودر و دیپ‌لینک |
+| `EitaaScript({ nonce? })` | چیزی رندر نمی‌کند؛ با `preconnect` و `preinit` اسکریپت را زود و بدون بلاک کردن پارس لود می‌کند. یک‌بار در root layout یا `_app`. |
+| `useEitaa()` | خودِ نمونهٔ SDK؛ تا پیش از لود `undefined` و پس از لود یک‌بار به‌روز می‌شود. |
+| `useEitaaAvailable()` | آیا داخل کلاینت واقعی ایتا هستیم؟ تا مشخص‌شدن `false`. |
+| `useEitaaActive()` | آیا برنامک فوکوس دارد؟ برای توقف کارها هنگام مینیمایز؛ پیش‌فرض `true`. |
+| `useEitaaFullscreen()` | آیا برنامک تمام‌صفحه است؟ با `fullscreenChanged` به‌روز می‌شود؛ پیش‌فرض `false`. |
+| `useEitaaReady({ expand? })` | به‌محض mount و لود SDK، دستور `ready()` و به‌صورت پیش‌فرض `expand()` را اجرا می‌کند. |
 
-</div>
+### appearance و layout
+
+| هوک | توضیح کوتاه |
+| --- | --- |
+| `useEitaaColorScheme()` | `'light'` یا `'dark'`؛ تا پیش از لود `'light'`. |
+| `useEitaaTheme()` | رنگ‌های تم با کلید camelCase؛ با `themeChanged` به‌روز می‌شود و تا رنگی واقعاً عوض نشود re-render نمی‌کند. |
+| `useEitaaViewport()` | `{ height, stableHeight, isExpanded }`؛ هنگام drag پیوسته تغییر می‌کند. |
+| `useEitaaSafeArea()` | insetهای safe area دستگاه (notch و نوارهای سیستم)؛ پیش‌فرض همه صفر. |
+| `useEitaaContentSafeArea()` | insetهای ناشی از UI خودِ ایتا؛ با `contentSafeAreaChanged` به‌روز می‌شود. |
+
+### دادهٔ ورودی
+
+| هوک | توضیح کوتاه |
+| --- | --- |
+| `useEitaaInitData()` | `{ initData, initDataUnsafe, user }`؛ یک‌بار در هر session خوانده می‌شود و `authDate` عدد است. |
+| `useEitaaStartParam()` | پارامتر دیپ‌لینک؛ در وب خالص هم `?tgWebAppStartParam=` را می‌بیند و پس از لود SDK به مقدار SDK ارتقا می‌یابد. |
+
+> 🔐 رشتهٔ خام `initData` را به سرور بفرستید و با `validateEitaaInitData` اعتبارسنجی کنید. `initDataUnsafe` فقط برای نمایش است.
+
+### رویداد و اکشن
+
+| هوک | توضیح کوتاه |
+| --- | --- |
+| `useEitaaEvent(type, handler)` | برای طول عمر کامپوننت گوش می‌دهد، بدون re-render؛ با `useEffectEvent` همیشه props و state تازه را می‌بیند و تغییر handler هرگز resubscribe نمی‌کند. |
+| `useEitaaAction(action)` | اکشن async را اجرا می‌کند و `[run, isPending]` می‌دهد؛ خطاها promise برگشتی را reject می‌کنند و اجراهای هم‌زمان شمرده می‌شوند. |
+
+> ⚡ `useEitaaAction` عمداً از `useState` استفاده می‌کند، نه `useTransition`. React همهٔ transitionهای در حال اجرا را با هم batch می‌کند، پس یک پاپ‌آپ طولانی می‌توانست transitionهای نامرتبط و navigation را نگه دارد. با state معمولی، بقیهٔ UI روان می‌ماند. آپدیت‌های سنگین state را خودتان در `startTransition` بگذارید.
+
+### دکمه‌ها
+
+| هوک | توضیح کوتاه |
+| --- | --- |
+| `useEitaaMainButton(options)` | دکمهٔ اصلی را تا وقتی mount است declarative کنترل می‌کند. |
+| `useEitaaSecondaryButton(options)` | همان رفتار برای دکمهٔ ثانویه؛ `position` و `hasShineEffect` فقط اینجا معنا دارند. |
+| `useEitaaBackButton(onClick?, isVisible?)` | دکمهٔ بازگشت هدر را نشان می‌دهد؛ پیش‌فرض `isVisible = true`. |
+| `useEitaaSettingsButton(onClick?, isVisible?)` | آیتم تنظیمات را در منوی سه‌نقطه نشان می‌دهد. |
+
+قواعد `BottomButtonOptions`:
+
+- **مقدار `text` الزامی است.** SDK راهی برای ریست متن ندارد، پس هر owner باید صریحاً متن خودش را بدهد؛ همین جلوی نشت متن بین صفحه‌ها را می‌گیرد.
+- مقادیر `isActive` و `isVisible` پیش‌فرض `true`؛ `isLoading` پیش‌فرض `false`.
+- ترتیب اعمال امن است: اول progress و بعد یک `setParams` کامل. دکمهٔ غیرفعال هرگز با پایان لودینگ فعال نمی‌شود و `isLoading` همیشه بر `isActive` اولویت دارد.
+- هنگام unmount، رنگ، افکت درخشش، موقعیت و نمایش ریست و دکمه hide می‌شود تا چیزی به صفحهٔ بعد نشت نکند.
+- کلیک روی دکمهٔ غیرفعال یا در حال لود، handler شما را اجرا نمی‌کند.
+- **در هر صفحه یک owner داشته باشید.**
+
+قواعد دکمه‌های هدر: handlerها در یک **پشتهٔ LIFO** ثبت می‌شوند، پس با یک کلیک فقط آخرین owner فعال اجرا می‌شود و با unmount آن، owner قبلی برمی‌گردد. نمایش دکمه **مرجع‌شماری** می‌شود، بنابراین رفتن یک کامپوننت دکمه را برای بقیه خاموش نمی‌کند.
+
+> ⚠️ `useEitaaBackButton` را در صفحهٔ اصلی استفاده نکنید تا ناوبری بازگشت دستگاه درست بماند.
+
+### سنسورها — SDK ≥ 1.3
+
+| هوک | توضیح کوتاه |
+| --- | --- |
+| `useEitaaAccelerometer(onChange, options?)` | خواندن‌ها را به callback می‌دهد؛ خود هوک هرگز re-render نمی‌کند. |
+| `useEitaaGyroscope(onChange, options?)` | همان رفتار برای ژیروسکوپ. |
+| `useEitaaDeviceOrientation(onChange, options?)` | همان رفتار برای جهت دستگاه؛ `needAbsolute` را هم می‌پذیرد. |
+
+`MotionSensorOptions` شامل `refreshRate` (۲۰ تا ۱۰۰۰، پیش‌فرض ۱۰۰۰) و `isEnabled` (پیش‌فرض `true`) است. تغییر callback باعث resubscribe نمی‌شود.
 
 ---
 
-<div dir="rtl" align="right">
+## 🖥️ مرجع سرور
 
-## ⚛️ مرجع کامل هوک‌ها (`@eitaa/webapp-kit/react`)
+فقط سمت سرور؛ توکن شما در این فراخوانی‌ها حمل می‌شود. روی Web Crypto کار می‌کند (Node ‎20.19+‎، Bun و edge) و هیچ `node:` import ندارد.
 
-همهٔ هوک‌ها `'use client'` هستند، بر پایهٔ `useSyncExternalStore` با کش module-level کار می‌کنند، بین mount/unmount و routeهای Next داده را نگه می‌دارند و در SSR/hydration امن‌اند. هوک‌های رویداد/سنسور **صفر re-render** دارند.
+> 🔒 این entry در `exports` شرط `browser` دارد؛ اگر در باندل کلاینت import شود، به یک ماژول خطادار resolve می‌شود و به‌جای نشت توکن، فوراً خطا می‌گیرید.
 
-#### `EitaaScript`
+| تابع | توضیح کوتاه |
+| --- | --- |
+| `validateEitaaInitData(initData, token, options?)` | امضا و تازگی `initData` را بررسی می‌کند و خروجی camelCase می‌دهد؛ برای هر چیز نامعتبر `null`. |
+| `verifyEitaaHash({ token, hash, ip, timeoutMs? })` | بررسی آنلاین اختیاری و یک‌بارمصرف؛ rate-limited. خروجی `boolean`. |
+| `sendEitaaMessage({ token, chatId, text, timeoutMs? })` | ارسال پیام به کاربری که دسترسی ارسال داده است (API اپ ایتا). خروجی `boolean`. |
+| `sendEitaayarMessage(params)` | پیام متنی به کانال یا گروه از طریق API پنل Eitaayar. خروجی `boolean`. |
+| `sendEitaayarFile(params)` | فایل به کانال یا گروه با `multipart/form-data`. خروجی `boolean`. |
+| `preconnectEitaayar(options?)` | گرم کردن اتصال به `eitaayar.ir` برای کاهش هزینهٔ اولین درخواست. خروجی `boolean`. |
 
-</div>
-
-```tsx
-function EitaaScript(props: { nonce?: string }): null;
-```
-
-<div dir="rtl" align="right">
-
-کامپوننتی که هیچ‌چیز رندر نمی‌کند و SDK را در earliest حد ممکن و بدون block کردن پارس/hydration لود می‌کند: `preconnect` به origin رسمی + `preinit` خودِ اسکریپت (async، اولویت بالا). در Server Components، SSR و React خالص کار می‌کند. در Next یک‌بار در root layout (یا `_app`) رندر کنید و `suppressHydrationWarning` را روی `<html>` بگذارید.
-
-- **پارامتر:** `nonce` — برای CSP.
-
-</div>
-
-#### `useEitaa`
-
-</div>
-
-```ts
-function useEitaa(): EitaaWebApp | undefined;
-```
-
-<div dir="rtl" align="right">
-
-خودِ نمونهٔ SDK؛ تا پیش از لود `undefined`. وقتی لود شد، یک‌بار به‌روز می‌شود.
-
-</div>
-
-#### `useEitaaAvailable`
-
-</div>
-
-```ts
-function useEitaaAvailable(): boolean;
-```
-
-<div dir="rtl" align="right">
-
-آیا داخل کلاینت واقعی ایتا هستیم؟ تا وقتی مشخص نشده `false`.
-
-</div>
-
-#### `useEitaaActive`
-
-</div>
-
-```ts
-function useEitaaActive(): boolean;
-```
-
-<div dir="rtl" align="right">
-
-آیا برنامک فوکوس دارد؟ برای توقف کارها هنگام مینیمایز مفید است. پیش‌فرض `true`.
-
-</div>
-
-#### `useEitaaFullscreen`
-
-</div>
-
-```ts
-function useEitaaFullscreen(): boolean;
-```
-
-<div dir="rtl" align="right">
-
-آیا برنامک تمام‌صفحه است؟ با رویداد `fullscreenChanged` به‌روز می‌شود. پیش‌فرض `false`.
-
-</div>
-
-#### `useEitaaColorScheme`
-
-</div>
-
-```ts
-function useEitaaColorScheme(): 'light' | 'dark';
-```
-
-<div dir="rtl" align="right">
-
-طرح رنگ فعلی؛ تا پیش از لود `'light'`. برای استایل‌دهی، متغیرهای CSS خود SDK را ترجیح دهید.
-
-</div>
-
-#### `useEitaaTheme`
-
-</div>
-
-```ts
-function useEitaaTheme(): ThemeParams;
-```
-
-<div dir="rtl" align="right">
-
-رنگ‌های تم با کلیدهای camelCase (`bgColor`, `buttonTextColor`, …). با `themeChanged` به‌روز می‌شود و تا وقتی رنگی واقعاً عوض نشده re-render نمی‌کند.
-
-</div>
-
-#### `useEitaaViewport`
-
-</div>
-
-```ts
-interface EitaaViewport {
-  height: number;
-  stableHeight: number;
-  isExpanded: boolean;
-}
-
-function useEitaaViewport(): EitaaViewport;
-```
-
-<div dir="rtl" align="right">
-
-اندازهٔ viewport. هنگام drag پیوسته تغییر می‌کند؛ **برای layout فقط** از متغیرهای CSS خود SDK (`--tg-viewport-height` / `--tg-viewport-stable-height`) استفاده کنید تا صفر re-render داشته باشید. برای layout از هوک استفاده نکنید.
-
-</div>
-
-#### `useEitaaSafeArea`
-
-</div>
-
-```ts
-function useEitaaSafeArea(): SafeAreaInset;
-```
-
-<div dir="rtl" align="right">
-
-insetهای safe area دستگاه (notch، نوارهای سیستم). با `safeAreaChanged` به‌روز می‌شود. پیش‌فرض همه صفر.
-
-</div>
-
-#### `useEitaaContentSafeArea`
-
-</div>
-
-```ts
-function useEitaaContentSafeArea(): SafeAreaInset;
-```
-
-<div dir="rtl" align="right">
-
-insetهایی که از UI خودِ ایتا فاصله می‌گیرند. با `contentSafeAreaChanged` به‌روز می‌شود.
-
-</div>
-
-#### `useEitaaInitData`
-
-</div>
-
-```ts
-interface EitaaInitData {
-  initData: string;              // رشتهٔ خام امضاشده — به سرور بفرستید
-  initDataUnsafe: WebAppInitData; // فقط برای نمایش
-  user: WebAppInitData['user'];
-}
-
-function useEitaaInitData(): EitaaInitData | undefined;
-```
-
-<div dir="rtl" align="right">
-
-دادهٔ ورودی، یک‌بار در هر session خوانده می‌شود. `authDate` به number تبدیل شده است. **هرگز از `initDataUnsafe` برای احراز هویت استفاده نکنید**؛ `initData` را با `/server` اعتبارسنجی کنید.
-
-</div>
-
-#### `useEitaaStartParam`
-
-</div>
-
-```ts
-function useEitaaStartParam(): string | undefined;
-```
-
-<div dir="rtl" align="right">
-
-پارامتر ورودیِ دیپ‌لینک. حتی در وب خالص (بدون SDK) هم `?tgWebAppStartParam=` را می‌بیند و وقتی SDK لود شد به مقدار SDK ارتقا می‌دهد.
-
-</div>
-
-#### `useEitaaReady`
-
-</div>
-
-```ts
-function useEitaaReady(options?: { expand?: boolean }): void;
-```
-
-<div dir="rtl" align="right">
-
-به‌محض mount و لود SDK، `ready()` و به‌صورت پیش‌فرض `expand()` را صدا می‌زند. در کامپوننتی بگذارید که اولین UI معنادار شما را رندر می‌کند.
-
-- **پارامتر:** `expand` — پیش‌فرض `true`.
-
-</div>
-
-#### `useEitaaEvent`
-
-</div>
-
-```ts
-function useEitaaEvent<K extends WebAppEventType>(
-  type: K,
-  handler: EitaaEventHandler<K>,
-): void;
-```
-
-<div dir="rtl" align="right">
-
-برای طول عمر کامپوننت گوش می‌دهد، **بدون ایجاد re-render**. با `useEffectEvent`، handler همیشه props/state تازه را می‌بیند و تغییرش هرگز resubscribe نمی‌کند. آپدیت‌های سنگین state را داخل `startTransition` بگذارید.
-
-</div>
-
-```tsx
-useEitaaEvent('mainButtonClicked', () => submit());
-```
-
-<div dir="rtl" align="right">
-
-#### `useEitaaAction`
-
-</div>
-
-```ts
-function useEitaaAction<A extends unknown[], R>(
-  action: (...args: A) => Promise<R>,
-): [run: (...args: A) => Promise<R>, isPending: boolean];
-```
-
-<div dir="rtl" align="right">
-
-یک اکشن async را داخل transition اجرا می‌کند و وضعیت pending آن را بیرون می‌دهد (async Actions در React 19). خطاها promise برگشتی را reject می‌کنند. آپدیت‌های state بعد از `await` در کد خودتان، `startTransition` جدا می‌خواهند.
-
-</div>
-
-```tsx
-const [confirm, isPending] = useEitaaAction(eitaaShowConfirm);
-const ok = await confirm('حذف شود؟');
-```
-
-<div dir="rtl" align="right">
-
-#### `useEitaaMainButton`
-
-</div>
-
-```ts
-interface BottomButtonOptions extends BottomButtonParams {
-  isLoading?: boolean; // پیش‌فرض false — اسپینر + بلاک کلیک
-  onClick?: () => void;
-}
-
-function useEitaaMainButton(options?: BottomButtonOptions): void;
-```
-
-<div dir="rtl" align="right">
-
-دکمهٔ اصلی را به‌صورت declarative تا وقتی mount است کنترل می‌کند. listener در طول mount ثبت می‌شود و در unmount دکمه hide می‌شود؛ پارامترهای تغییریافته بدون flickerِ hide/show در جا اعمال می‌شوند. **در هر صفحه یک owner داشته باشید.**
-
-</div>
-
-```tsx
-useEitaaMainButton({ text: 'پرداخت', isLoading: isPending, onClick: pay });
-```
-
-<div dir="rtl" align="right">
-
-#### `useEitaaSecondaryButton`
-
-</div>
-
-```ts
-function useEitaaSecondaryButton(options?: BottomButtonOptions): void;
-```
-
-<div dir="rtl" align="right">
-
-همان رفتار برای دکمهٔ ثانویه. `position` و `hasShineEffect` فقط برای همین دکمه معنا دارند.
-
-</div>
-
-#### `useEitaaBackButton`
-
-</div>
-
-```ts
-function useEitaaBackButton(onClick?: () => void, isVisible?: boolean): void;
-```
-
-<div dir="rtl" align="right">
-
-دکمهٔ بازگشت هدر را تا وقتی mount است نشان می‌دهد (پیش‌فرض `isVisible = true`). **در صفحهٔ اصلی استفاده نکنید** تا ناوبری بازگشت دستگاه درست بماند. با مرجع‌شماری، رفتن یک کامپوننت دکمه را برای بقیه خاموش نمی‌کند.
-
-</div>
-
-#### `useEitaaSettingsButton`
-
-</div>
-
-```ts
-function useEitaaSettingsButton(onClick?: () => void, isVisible?: boolean): void;
-```
-
-<div dir="rtl" align="right">
-
-آیتم تنظیمات را در منوی context (سه‌نقطه) تا وقتی mount است نشان می‌دهد.
-
-</div>
-
-#### `useEitaaAccelerometer`
-
-</div>
-
-```ts
-interface MotionSensorOptions {
-  refreshRate?: number; // ۲۰ تا ۱۰۰۰ میلی‌ثانیه — پیش‌فرض ۱۰۰۰
-  isEnabled?: boolean;  // پیش‌فرض true
-}
-
-function useEitaaAccelerometer(
-  onChange: (reading: MotionReading) => void,
-  options?: MotionSensorOptions,
-): void;
-```
-
-<div dir="rtl" align="right">
-
-خواندن‌ها را به callback می‌دهد؛ **خود هوک هرگز re-render نمی‌کند**. تغییر callback باعث resubscribe نمی‌شود. **نیازمند SDK ‎`>= 1.3`**.
-
-</div>
-
-#### `useEitaaGyroscope`
-
-</div>
-
-```ts
-function useEitaaGyroscope(
-  onChange: (reading: MotionReading) => void,
-  options?: MotionSensorOptions,
-): void;
-```
-
-<div dir="rtl" align="right">
-
-همان رفتار برای ژیروسکوپ. **نیازمند SDK ‎`>= 1.3`**.
-
-</div>
-
-#### `useEitaaDeviceOrientation`
-
-</div>
-
-```ts
-function useEitaaDeviceOrientation(
-  onChange: (reading: OrientationReading) => void,
-  options?: DeviceOrientationOptions & { isEnabled?: boolean },
-): void;
-```
-
-<div dir="rtl" align="right">
-
-همان رفتار برای جهت دستگاه؛ `needAbsolute` را هم می‌پذیرد. **نیازمند SDK ‎`>= 1.3`**.
-
-</div>
-
----
-
-<div dir="rtl" align="right">
-
-## 🖥️ مرجع کامل سرور (`@eitaa/webapp-kit/server`)
-
-فقط سمت سرور — توکن شما در این فراخوانی‌ها حمل می‌شود. روی Web Crypto کار می‌کند (Node ‎20.19+‎، Bun، edge) و هیچ `node:` import ندارد.
-
-#### `validateEitaaInitData`
-
-</div>
+### `validateEitaaInitData`
 
 ```ts
 interface ValidateInitDataOptions {
   maxAgeSeconds?: number; // پیش‌فرض 3600؛ Infinity برای غیرفعال کردن
-  useBun?: boolean;       // پیش‌فرض false — مسیر native با Bun.CryptoHasher
+  useBun?: boolean;       // پیش‌فرض false؛ مسیر native با Bun.CryptoHasher
 }
-
-function validateEitaaInitData(
-  initData: string,
-  token: string,
-  options?: ValidateInitDataOptions,
-): Promise<WebAppInitData | null>;
 ```
 
-<div dir="rtl" align="right">
+الگوریتم: `HMAC_SHA256(key = "WebAppData", msg = token)`-secret، سپس `HMAC_SHA256(secret, checkString)` که `checkString` از جفت‌های `key=value` مرتب‌شده با `\n` و بدون `hash` ساخته می‌شود. مقایسه **constant-time** است (`crypto.subtle.verify` یا XOR دستی در مسیر Bun). تازگی `auth_date` با ۶۰ ثانیه clock-skew سنجیده می‌شود.
 
-امضا و تازگی `initData` را بررسی می‌کند و آن را با کلیدهای camelCase parse‌شده برمی‌گرداند؛ برای هر چیز نامعتبر `null`. الگوریتم: `HMAC_SHA256(key="WebAppData", msg=token)` → secret؛ سپس `HMAC_SHA256(secret, checkString)` که checkString از جفت‌های `key=value` مرتب‌شده با `\n` ساخته می‌شود (بدون `hash`). مقایسه **constant-time** است (`crypto.subtle.verify` یا XOR دستی در مسیر Bun). تازگی `auth_date` با ۶۰ ثانیه clock-skew بررسی می‌شود.
+- `useBun: true` مسیر همگام و سریع‌تر `Bun.CryptoHasher` را فعال می‌کند؛ روی Node و edge نادیده گرفته می‌شود و هرگز throw نمی‌کند.
+- **`maxAgeSeconds` نامعتبر** (`NaN`، منفی یا غیرعدد) به‌جای خاموش کردن بی‌صدای بررسی انقضا، `TypeError` پرتاب می‌کند. این جلوی خطای رایج env خالی را می‌گیرد.
+- احراز هویت ≠ مجوز؛ دسترسی `user.id` را جداگانه بررسی کنید.
 
-- **پارامترها:** `initData` — رشتهٔ خام؛ `token` — توکن بات؛ `maxAgeSeconds` — حداکثر سن؛ `useBun` — مسیر سریع‌ترِ sync با `Bun.CryptoHasher` فقط وقتی روی Bun هستید (در Node/edge/مرورگر نادیده گرفته می‌شود و هرگز throw نمی‌کند).
-- **خروجی:** `Promise<WebAppInitData | null>`.
-- **نکته:** احراز هویت ≠ مجوز؛ دسترسی `user.id` را جداگانه چک کنید.
+### ارسال پیام
 
-</div>
+`sendEitaaMessage` از توکن بات و مقصد کاربر اپ استفاده می‌کند. `sendEitaayarMessage` و `sendEitaayarFile` از **توکن پنل** و مقصد کانال یا گروه استفاده می‌کنند.
 
-```ts
-const data = await validateEitaaInitData(initData, process.env.EITAA_BOT_TOKEN!, {
-  maxAgeSeconds: 3600,
-});
-if (!data?.user) return Response.json({ error: 'Invalid' }, { status: 401 });
-```
+`EitaayarSendOptions` مشترک:
 
-<div dir="rtl" align="right">
+| فیلد | توضیح کوتاه |
+| --- | --- |
+| `title` | عنوان فقط برای پنل (جست‌وجو و لیست پیام). |
+| `disableNotification` | ارسال بی‌صدا. |
+| `replyToMessageId` | پاسخ به پیام مشخص. |
+| `date` | زمان‌بندی ارسال (Unix seconds، UTC). |
+| `pin` | پین کردن پس از ارسال. |
+| `viewCountForDelete` | حذف خودکار پس از این تعداد بازدید؛ در wire همان camelCase می‌ماند. |
 
-#### `verifyEitaaHash`
+`sendEitaayarFile` علاوه بر این‌ها `file` (از نوع `Blob`؛ `File` هم `Blob` است)، `fileName` (پیش‌فرض `file.name` یا `'file'`)، `caption` و `timeoutMs` (پیش‌فرض ۳۰۰۰۰) دارد. فایل آخر append می‌شود و boundary را خود fetch ست می‌کند. برای رندر درست، GIF را `*.gif` و استیکر را `*.webp` نام‌گذاری کنید.
 
-</div>
+> ⚠️ توابع `send*` و `verifyEitaaHash` فقط `boolean` برمی‌گردانند؛ خطای API یعنی `false` و خطای شبکه یا timeout باعث reject می‌شود. علت دقیق خطا و پاسخ سرور در دسترس نیست، پس برای retry هوشمند، لاگ سمت سرور خودتان را اضافه کنید.
 
-```ts
-interface VerifyEitaaHashParams {
-  token: string;
-  hash: string;
-  ip: string;          // IP کاربر نهایی
-  timeoutMs?: number;  // پیش‌فرض 10000
-}
+### `preconnectEitaayar`
 
-function verifyEitaaHash(params: VerifyEitaaHashParams): Promise<boolean>;
-```
+`ttlMs` (پیش‌فرض ۳۰۰۰۰) فاصلهٔ مجاز بین warm-upهای موفق و `timeoutMs` (پیش‌فرض ۵۰۰۰) مهلت درخواست در Node و edge است. در Bun از `fetch.preconnect` واقعی استفاده می‌شود؛ در Node و edge یک `HEAD` کوچک از همان global fetch تا سوکت در keep-alive pool بماند. هرگز reject نمی‌شود، صداکننده‌های هم‌زمان dedupe می‌شوند و warm-up موفق throttle می‌شود.
 
-<div dir="rtl" align="right">
-
-بررسی آنلاینِ اختیاری (یک‌بارمصرف، کوتاه‌مدت پس از ساخت، rate-limited). اعتبارسنجی محلی با `validateEitaaInitData` همچنان بررسی اصلی است. خطای شبکه و timeout reject می‌شوند.
-
-</div>
-
-#### `sendEitaaMessage`
-
-</div>
-
-```ts
-interface SendEitaaMessageParams {
-  token: string;
-  chatId: number | string;
-  text: string;
-  timeoutMs?: number; // پیش‌فرض 10000
-}
-
-function sendEitaaMessage(params: SendEitaaMessageParams): Promise<boolean>;
-```
-
-<div dir="rtl" align="right">
-
-به کاربری که دسترسی ارسال داده پیام می‌فرستد (API اپ ایتا). خطای شبکه و timeout reject می‌شوند؛ خطای API یعنی `false`.
-
-</div>
-
-#### `sendEitaayarMessage`
-
-</div>
-
-```ts
-interface EitaayarSendOptions {
-  title?: string;               // عنوان فقط برای پنل (جست‌وجو/لیست پیام)
-  disableNotification?: boolean; // ارسال بی‌صدا
-  replyToMessageId?: number;    // پاسخ به پیام مشخص
-  date?: number;                // زمان‌بندی (Unix seconds, UTC)
-  pin?: boolean;                // پین کردن پس از ارسال
-  viewCountForDelete?: number;  // حذف خودکار پس از این تعداد بازدید
-}
-
-interface SendEitaayarMessageParams extends EitaayarSendOptions {
-  token: string;            // توکن پنل eitaayar.ir
-  chatId: number | string;  // id کانال/گروه یا username بدون @
-  text: string;
-  timeoutMs?: number;       // پیش‌فرض 10000
-}
-
-function sendEitaayarMessage(params: SendEitaayarMessageParams): Promise<boolean>;
-```
-
-<div dir="rtl" align="right">
-
-پیام متنی به کانال/گروه از طریق **API پنل Eitaayar** (`/api/TOKEN/sendMessage`). برخلاف `sendEitaaMessage`، اینجا توکن پنل است و مقصد کانال/گروه است نه کاربر اپ. کلیدهای wire طبق PDF رسمی هستند؛ `viewCountForDelete` در wire همان camelCase می‌ماند. خطای API یعنی `false`؛ خطای شبکه/timeout reject.
-
-</div>
-
-```ts
-await sendEitaayarMessage({ token, chatId: 'my_channel', text: 'سلام!', pin: true });
-```
-
-<div dir="rtl" align="right">
-
-#### `sendEitaayarFile`
-
-</div>
-
-```ts
-interface SendEitaayarFileParams extends EitaayarSendOptions {
-  token: string;
-  chatId: number | string;
-  file: Blob;          // File هم یک Blob است؛ هر نوع رسانه/سند
-  fileName?: string;   // پیش‌فرض file.name یا 'file'
-  caption?: string;    // کپشن همراه فایل
-  timeoutMs?: number;  // پیش‌فرض 30000
-}
-
-function sendEitaayarFile(params: SendEitaayarFileParams): Promise<boolean>;
-```
-
-<div dir="rtl" align="right">
-
-فایل (عکس، ویدیو، صدا، سند، GIF، استیکر…) را به کانال/گروه از طریق API پنل (`/api/TOKEN/sendFile`) به‌صورت `multipart/form-data` می‌فرستد. فایل آخر append می‌شود و boundary را خود fetch ست می‌کند. برای رندر درست، GIF را `*.gif` و استیکر را `*.webp` نام‌گذاری کنید.
-
-</div>
-
-```ts
-await sendEitaayarFile({
-  token,
-  chatId: 1404,
-  file: new Blob([bytes]),
-  fileName: 'photo.jpg',
-  caption: 'گزارش امروز',
-});
-```
-
-<div dir="rtl" align="right">
-
-#### `preconnectEitaayar`
-
-</div>
-
-```ts
-interface PreconnectEitaayarOptions {
-  ttlMs?: number;     // پیش‌فرض 30000 — فاصلهٔ مجاز بین warm-upهای موفق
-  timeoutMs?: number; // پیش‌فرض 5000 — مهلت درخواست warm-up در Node/edge
-}
-
-function preconnectEitaayar(options?: PreconnectEitaayarOptions): Promise<boolean>;
-```
-
-<div dir="rtl" align="right">
-
-اتصال به `eitaayar.ir` را گرم می‌کند تا اولین `sendEitaa*`/`sendEitaayar*` از DNS + TCP + TLS صرف‌نظر کند:
-
-- **Bun:** از `fetch.preconnect` واقعی (بدون هیچ درخواست HTTP).
-- **Node.js / edge:** یک `HEAD` کوچک через همان global fetch تا سوکت در keep-alive pool بماند.
-
-هرگز reject نمی‌شود؛ در شکست `false`. صداکننده‌های همزمان dedupe می‌شوند و warm-up موفق با `ttlMs` throttle می‌شود. در startup صدا بزنید (‏`instrumentation.ts`، module scope یک route handler، یا قبل از `Bun.serve`) — preconnect بلافاصله قبل از request سودی ندارد؛ برد از head start است.
-
-</div>
-
-```ts
-void preconnectEitaayar(); // fire-and-forget در boot
-```
+> 💡 در startup صدا بزنید (`instrumentation.ts`، module scope یک route handler، یا پیش از `Bun.serve`). بلافاصله قبل از request سودی ندارد؛ برد از head start است. روی Node ممکن است اثر محدودی داشته باشد، چون اتصال بیکار زود بسته می‌شود.
 
 ---
-
-<div dir="rtl" align="right">
 
 ## 📝 نمونه‌کدهای کاربردی
 
 ### مثال ۱: راه‌اندازی اولیهٔ برنامک
-
-</div>
 
 ```tsx
 'use client';
 import { useEitaaReady } from '@eitaa/webapp-kit/react';
 
 export function Bootstrap() {
-  useEitaaReady(); // ready() + expand() به‌محض mount و لود SDK
+  useEitaaReady(); // ready() و expand() به‌محض mount و لود SDK
   return null;
 }
 ```
 
-<div dir="rtl" align="right">
-
-### مثال ۲: پیکربندی دکمه‌ها
-
-</div>
+### مثال ۲: دکمهٔ ارسال با وضعیت لودینگ
 
 ```tsx
 'use client';
@@ -1826,66 +509,64 @@ export function SubmitButton() {
     await eitaaShowAlert('داده‌ها با موفقیت ارسال شدند!');
   });
 
-  useEitaaMainButton({ text: 'ارسال اطلاعات', isActive: true, isLoading: isPending, onClick: submit });
+  // text الزامی است؛ هنگام لودینگ دکمه قابل کلیک نمی‌ماند
+  useEitaaMainButton({
+    text: 'ارسال اطلاعات',
+    isActive: true,
+    isLoading: isPending,
+    onClick: submit,
+  });
+
   useEitaaBackButton(() => history.back());
   return null;
 }
 ```
 
-<div dir="rtl" align="right">
-
 ### مثال ۳: گوش دادن به رویدادها
-
-</div>
 
 ```tsx
 'use client';
-import { useEitaaEvent, useEitaaColorScheme, useEitaaViewport } from '@eitaa/webapp-kit/react';
+import { useEitaaEvent, useEitaaColorScheme } from '@eitaa/webapp-kit/react';
 
 export function Watchers() {
   const colorScheme = useEitaaColorScheme();
-  const { stableHeight } = useEitaaViewport();
 
   useEitaaEvent('themeChanged', () => console.log('تم تغییر کرد'));
-  useEitaaEvent('mainButtonClicked', () => console.log('دکمه اصلی کلیک شد'));
+  useEitaaEvent('mainButtonClicked', () => console.log('دکمهٔ اصلی فشرده شد'));
 
-  return <div style={{ minHeight: stableHeight }}>{colorScheme}</div>;
+  return <div data-scheme={colorScheme} />;
 }
 ```
 
-<div dir="rtl" align="right">
-
-### مثال ۴: نمایش پاپ‌آپ‌ها
-
-</div>
+### مثال ۴: پاپ‌آپ با مهلت اختیاری
 
 ```ts
 import { eitaaShowPopup, eitaaShowAlert, eitaaShowConfirm } from '@eitaa/webapp-kit';
 
-const buttonId = await eitaaShowPopup({
-  title: 'تایید عملیات',
-  message: 'آیا مطمئن هستید که می‌خواهید این عملیات را انجام دهید؟',
-  buttons: [
-    { id: 'confirm', type: 'default', text: 'تایید' },
-    { id: 'cancel', type: 'cancel' },
-  ],
-});
-if (buttonId === 'confirm') console.log('کاربر تایید کرد');
+const buttonId = await eitaaShowPopup(
+  {
+    title: 'تأیید عملیات',
+    message: 'آیا از انجام این操作 مطمئن هستید؟',
+    buttons: [
+      { id: 'confirm', type: 'default', text: 'تأیید' },
+      { id: 'cancel', type: 'cancel' },
+    ],
+  },
+  { timeoutMs: 60_000 }, // در صورت گیر کردن bridge، به‌جای hang شدن reject می‌شود
+);
+
+if (buttonId === 'confirm') console.log('کاربر تأیید کرد');
 
 await eitaaShowAlert('عملیات با موفقیت انجام شد!');
-const confirmed = await eitaaShowConfirm('آیا می‌خواهید ادامه دهید؟');
+const confirmed = await eitaaShowConfirm('ادامه می‌دهید؟');
 ```
 
-<div dir="rtl" align="right">
-
-### مثال ۵: باز کردن لینک و اشتراک‌گذاری
-
-</div>
+### مثال ۵: لینک و اشتراک‌گذاری
 
 ```ts
 import { eitaaOpenLink, eitaaOpenEitaaLink, eitaaShare } from '@eitaa/webapp-kit';
 
-// درگاه پرداخت الزاماً خارج از ایتا و در پاسخ به کلیک کاربر:
+// درگاه پرداخت: خارج از ایتا و در پاسخ به کلیک کاربر
 eitaaOpenLink('https://example.com/payment', { tryBrowser: true });
 
 eitaaOpenEitaaLink('https://eitaa.com/channel_name');
@@ -1893,11 +574,7 @@ eitaaShare('سلام! این یک پیام از برنامک من است.');
 eitaaShare('https://example.com/product/123', 'این محصول را ببینید:');
 ```
 
-<div dir="rtl" align="right">
-
-### مثال ۶: احراز هویت و ارسال پیام (سمت سرور)
-
-</div>
+### مثال ۶: احراز هویت سمت سرور
 
 ```ts
 // app/api/eitaa/auth/route.ts
@@ -1905,7 +582,7 @@ import { validateEitaaInitData, sendEitaaMessage } from '@eitaa/webapp-kit/serve
 
 export async function POST(request: Request) {
   const { initData } = (await request.json()) as { initData: string };
-  const token = process.env.EITAA_BOT_TOKEN!;
+  const token = process.env.EITAA_BOT_TOKEN ?? '';
 
   const data = await validateEitaaInitData(initData, token, { maxAgeSeconds: 3600 });
   if (!data?.user) {
@@ -1917,37 +594,25 @@ export async function POST(request: Request) {
 }
 ```
 
-<div dir="rtl" align="right">
-
-### مثال ۷: بازخورد لمسی و سنسورها
-
-</div>
-
-```ts
-import { eitaaHapticImpact, eitaaHapticNotification, eitaaHapticSelection } from '@eitaa/webapp-kit';
-
-eitaaHapticImpact('medium');
-eitaaHapticNotification('success');
-eitaaHapticSelection();
-```
+### مثال ۷: بازخورد لمسی و سنسور
 
 ```tsx
 'use client';
 import { useEitaaAccelerometer } from '@eitaa/webapp-kit/react';
+import { eitaaHapticImpact, onEitaaEvent } from '@eitaa/webapp-kit';
+import { useEffect } from 'react';
 
 export function Motion() {
-  useEitaaAccelerometer(({ x, y, z }) => {
-    // خواندن‌ها مستقیم به callback می‌رسند؛ کامپوننت re-render نمی‌شود
-  }, { refreshRate: 100 });
+  useEitaaAccelerometer(() => eitaaHapticImpact('light'), { refreshRate: 100 });
+
+  // خطاهای سنسور را خودتان گوش بدهید
+  useEffect(() => onEitaaEvent('accelerometerFailed', ({ error }) => console.warn(error)), []);
+
   return null;
 }
 ```
 
-<div dir="rtl" align="right">
-
 ### مثال ۸: احراز هویت بیومتریک
-
-</div>
 
 ```ts
 import {
@@ -1955,114 +620,54 @@ import {
   eitaaRequestBiometricAccess,
   eitaaAuthenticateBiometric,
   eitaaUpdateBiometricToken,
+  isEitaaVersionAtLeast,
 } from '@eitaa/webapp-kit';
 
-const state = await eitaaInitBiometric();
-if (state?.isBiometricAvailable) {
-  if (!state.isAccessGranted) await eitaaRequestBiometricAccess('ورود سریع');
-  const { isAuthenticated, token } = await eitaaAuthenticateBiometric('ورود با اثر انگشت');
-  if (isAuthenticated && token) await eitaaUpdateBiometricToken(token);
+if (isEitaaVersionAtLeast('1.6')) {
+  const state = await eitaaInitBiometric();
+  if (state?.isBiometricAvailable) {
+    if (!state.isAccessGranted) await eitaaRequestBiometricAccess('ورود سریع');
+    const { isAuthenticated, token } = await eitaaAuthenticateBiometric('ورود با اثر انگشت');
+    if (isAuthenticated && token) await eitaaUpdateBiometricToken(token);
+  }
 }
 ```
 
 ---
 
-<div dir="rtl" align="right">
+## 🤖 استفاده با AI Agent
 
-## 📂 ساختار ماژولار پکیج
-
-برای بهینه‌سازی و Tree-Shaking، هر بخش را جداگانه ایمپورت کنید:
-
-| مسیر ایمپورت | محتوا |
-| --- | --- |
-| `@eitaa/webapp-kit` | توابع خالص camelCase + لودر (`loadEitaa`, `withEitaa`) + همهٔ تایپ‌های رسمی + افزایش سراسری `window` |
-| `@eitaa/webapp-kit/react` | هوک‌ها (`useEitaa`, `useEitaaTheme`, …) + `EitaaScript` (App Router، Pages Router و SPA) |
-| `@eitaa/webapp-kit/server` | `validateEitaaInitData`, `verifyEitaaHash`, `sendEitaaMessage`, `sendEitaayarMessage`, `sendEitaayarFile`, `preconnectEitaayar` |
-| `@eitaa/webapp-kit/package.json` | متادیتای پکیج |
-
-</div>
-
----
-
-<div dir="rtl" align="right">
-
-## 📚 مستندات
-
-برای جزئیات رفتار هر متد و ویژگی، به مستندات رسمی ایتا مراجعه کنید:
-
-- 📚 کیت توسعهٔ ایتا (JsSDK)
-- 🗂️ رویدادها
-- 🔐 احراز هویت با hash
-- 🧾 اصالت‌سنجی hash
-- ✉️ ارسال پیام به کاربر
-- 📦 ارسال داده (start_param)
-- 🔘 دکمه شیشه‌ای (FloatingButton)
-- 🔗 اشتراک‌گذاری متن
-- 📄 PDF رسمی API پنل Eitaayar
-- ⚛️ useSyncExternalStore • useEffectEvent • react-dom/preinit
-
-</div>
-
----
-
-<div dir="rtl" align="right">
-
-## 🤖 استفاده با AI Agent (مهم)
-
-اگر با agentهایی مثل Claude Code یا Cursor کار می‌کنید، یک کار مهم را فراموش نکنید: به agent بگویید به‌جای تکیه بر دانش قبلی‌اش، مستندات همین پکیج را بخواند. برای این کار، در `CLAUDE.md` یا `AGENTS.md` یا `.cursorrules` پروژه‌تان این بخش را اضافه کنید:
-
-</div>
+اگر با agentهایی مثل Claude Code یا Cursor کار می‌کنید، به agent بسپارید به‌جای تکیه بر دانش قبلی، مستندات همین پکیج را بخواند. در `CLAUDE.md`، `AGENTS.md` یا `.cursorrules` پروژه این بخش را اضافه کنید:
 
 ```md
 ## Eitaa WebApp
-Before writing any Eitaa WebApp code, READ the @eitaa/webapp-kit README (this file)
+Before writing any Eitaa WebApp code, READ the @eitaa/webapp-kit README
 and the official docs: https://developer.eitaa.com/docs/Develop/JsSDK/
 Do NOT rely on prior or Telegram knowledge; the Eitaa API differs.
 The kit API is camelCase (tryBrowser, buttonColor). There is NO setColor/setTextColor.
+Bottom button hooks REQUIRE `text`. hideProgress() re-enables the button in the SDK.
 Use @eitaa/webapp-kit/react hooks and @eitaa/webapp-kit/server for validation.
 ```
 
-<div dir="rtl" align="right">
-
-چرا این‌قدر تأکید داریم؟ چون API ایتا با تلگرام فرق دارد و مدل‌ها معمولاً چیزهایی را پیشنهاد می‌دهند که اصلاً در ایتا وجود ندارد؛ مثل `setColor` یا `readTextFromClipboard`. با این ارجاع، agent به‌جای حدس زدن، مستندات دقیق و به‌روز را می‌خواند.
-
-</div>
+دلیل این تأکید: API ایتا با تلگرام تفاوت دارد و مدل‌ها اغلب چیزهایی پیشنهاد می‌دهند که در ایتا وجود ندارد؛ مثل `setColor` یا `readTextFromClipboard`.
 
 ---
-
-<div dir="rtl" align="right">
 
 ## ⚠️ هشدارهای امنیتی
 
-- 🔐 **اعتبارسنجی `initData` فقط در سرور:** مقدار خام `initData` را به سرور بفرستید و همان‌جا با `validateEitaaInitData` اعتبارسنجی کنید. هرگز به `initDataUnsafe` در کلاینت برای احراز هویت اعتماد نکنید.
-- 🚫 **به `initDataUnsafe` و `responseUnsafe` اعتماد نکنید:** این‌ها فقط برای نمایش اولیه‌اند، نه تصمیم‌های امنیتی.
-- 👤 **ورود فقط با Init Data:** شماره تلفن یا Contact Data جایگزین لاگین نیست؛ دریافت شماره هم فقط در صورت نیاز واقعی مجاز است.
-- 💳 **درگاه پرداخت خارج از ایتا:** حتماً با `eitaaOpenLink(..., { tryBrowser: true })` و در پاسخ به کلیک کاربر باز شود. اگر ممکن است پیش از لود کامل SDK این کار را بکنید، اول `await loadEitaa()`.
-- 📜 **اسکریپت رسمی را self-host نکنید:** فایل `eitaa-web-app.js` همیشه از آدرس رسمی لود شود. kit به‌صورت پیش‌فرض آن را **classic** (بدون `crossOrigin`) لود می‌کند، چون سرور رسمی هدر `Access-Control-Allow-Origin` نمی‌دهد و حالت CORS باعث بلاک‌شدن اسکریپت می‌شود.
-
-</div>
-
-```ts
-// Display-only. NEVER use this for authentication:
-const userId = window.Eitaa?.WebApp.initDataUnsafe.user?.id;
-
-// ✅ Correct — validate on the server:
-import { validateEitaaInitData } from '@eitaa/webapp-kit/server';
-const data = await validateEitaaInitData(initData, botToken, { maxAgeSeconds: 3600 });
-```
+- 🔐 **اعتبارسنجی `initData` فقط در سرور:** رشتهٔ خام را به سرور بفرستید و همان‌جا با `validateEitaaInitData` بررسی کنید. هرگز به `initDataUnsafe` در کلاینت برای احراز هویت اعتماد نکنید.
+- 🚫 **`initDataUnsafe` و `responseUnsafe` فقط برای نمایش‌اند،** نه تصمیم‌های امنیتی.
+- 👤 **ورود فقط با Init Data:** شمارهٔ تلفن یا Contact Data جایگزین لاگین نیست؛ دریافت شماره فقط در صورت نیاز واقعی مجاز است.
+- 🧮 **احراز هویت ≠ مجوز:** پس از تأیید امضا، دسترسی `user.id` را جداگانه بررسی کنید.
+- 💳 **درگاه پرداخت خارج از ایتا:** با `eitaaOpenLink(url, { tryBrowser: true })` و در پاسخ به کلیک کاربر. اگر ممکن است پیش از لود کامل SDK این کار را بکنید، اول `await loadEitaa()`.
+- 📜 **اسکریپت رسمی را self-host نکنید:** فایل `eitaa-web-app.js` همیشه از آدرس رسمی لود شود. kit آن را **classic** و بدون `crossOrigin` لود می‌کند، چون سرور رسمی هدر `Access-Control-Allow-Origin` نمی‌دهد و حالت CORS باعث بلاک شدن اسکریپت می‌شود.
+- 🔑 **توکن هرگز به کلاینت نرود:** ماژول `/server` را فقط در route handler، server action یا server component import کنید.
 
 ---
 
-<div dir="rtl" align="right">
-
 ## 👨‍💻 نویسنده
 
-<div dir="ltr" align="left">
+- GitHub: [@AliGhorbaniHMD](https://github.com/AliGhorbaniHMD)
+- لایسنس: MIT
 
-- GitHub: @AliGhorbaniHMD
-
-</div>
-
-**⭐ اگر این پکیج به کارتان آمد، لطفاً در GitHub به آن ستاره بدهید! ⭐**
-
-</div>
+**⭐ اگر این پکیج برایتان مفید بود، در GitHub ستاره بدهید.**
