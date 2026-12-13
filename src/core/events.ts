@@ -1,18 +1,24 @@
 import type { WebAppEventMap, WebAppEventType } from '@eitaa/webapp-types';
-import { getEitaa } from './env.js';
+import { camelize } from './case.js';
+import { withEitaa } from './load.js';
+import type { EitaaEventHandler, EitaaEventPayload } from './types.js';
 
 /**
- * Fully-typed imperative event subscription (via the official `WebAppEventMap`).
- * @returns An unsubscribe function. No-op (returns a no-op) when the SDK is unavailable.
+ * Subscribes to an SDK event, waiting for the SDK if needed. Payload keys are camelCase.
+ *
+ * @returns An unsubscribe function, safe to call before the SDK has loaded.
+ * @example const off = onEitaaEvent('popupClosed', ({ buttonId }) => {});
+ * @see https://developer.eitaa.com/docs/Develop/JsSDK/events
  */
 export function onEitaaEvent<K extends WebAppEventType>(
   type: K,
-  handler: WebAppEventMap[K],
+  handler: EitaaEventHandler<K>,
 ): () => void {
-  const eitaa = getEitaa();
-  if (!eitaa) return () => {};
-  eitaa.onEvent(type, handler);
-  return () => {
-    eitaa.offEvent(type, handler);
-  };
+  return withEitaa((webApp) => {
+    const listener = ((params?: object) => {
+      handler((params && camelize(params)) as EitaaEventPayload<K>);
+    }) as WebAppEventMap[K];
+    webApp.onEvent(type, listener);
+    return () => webApp.offEvent(type, listener);
+  });
 }

@@ -1,11 +1,14 @@
 /**
- * Official Eitaa WebApp SDK endpoint.
- * @remarks Must be loaded from this exact URL — never self-host (per official docs).
+ * Official Eitaa WebApp SDK URL. Always load it from here; never self-host or bundle it.
+ * @see https://developer.eitaa.com/docs/Develop/JsSDK/
  */
 export const SDK_URL = 'https://developer.eitaa.com/eitaa-web-app.js';
 
-/** Origin used for the preconnect resource hint. */
-export const SDK_ORIGIN = 'https://developer.eitaa.com';
 
-/** DOM id of the injected SDK script (used for deduplication). */
-export const SDK_ID = 'eitaa-sdk';
+/** Origin only (scheme + host) — what preconnect actually needs. */
+export const SDK_ORIGIN = new URL(SDK_URL).origin;
+
+/**
+ * Calls to the Eitaayar app API. Server only: they carry your token.
+ */
+export const EITAA_YAR_API = 'https://eitaayar.ir/api/app';

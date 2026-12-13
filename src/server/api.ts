@@ -1,72 +1,53 @@
-/** Eitaa server-side API base (eitaayar). */
-const EITAAYAR_API = 'https://eitaayar.ir/api/app';
+import { EITAA_YAR_API } from "../core/constants.js";
 
-/** Params for {@link verifyEitaaHash}. */
+async function post(path: string, body: object, timeoutMs: number): Promise<boolean> {
+  const response = await fetch(`${EITAA_YAR_API}/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) return false;
+  const data: unknown = await response.json().catch(() => null);
+  return typeof data === 'object' && data !== null && 'ok' in data && data.ok === true;
+}
+
 export interface VerifyEitaaHashParams {
-  /** Your app token. */
   token: string;
-
-  /** The `hash` received from initData. */
   hash: string;
-
-  /** The end-user IP. */
+  /** End-user IP. */
   ip: string;
+  /** @default 10000 */
+  timeoutMs?: number;
 }
 
 /**
- * Optional online authenticity check against Eitaa servers.
- * @remarks One-time only; valid within **1 minute** of creation; max **20 req/s** per IP.
- * Not mandatory — local HMAC validation ({@link validateEitaaInitData}) is the primary check.
- * @returns `true` only if the server responds `{ ok: true }`.
+ * Optional online check (single use, shortly after creation, rate limited). Local
+ * validation with `validateEitaaInitData` remains the primary check.
+ * Network errors and timeouts reject.
  */
-export async function verifyEitaaHash({
+export const verifyEitaaHash = ({
   token,
   hash,
   ip,
-}: VerifyEitaaHashParams): Promise<boolean> {
-  const response = await fetch(`${EITAAYAR_API}/verify`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, hash, ip }),
-  });
+  timeoutMs = 10_000,
+}: VerifyEitaaHashParams): Promise<boolean> => post('verify', { token, hash, ip }, timeoutMs);
 
-  if (!response.ok) return false;
-  const data = (await response.json()) as { ok?: boolean };
-
-  return data.ok === true;
-}
-
-/** Params for {@link sendEitaaMessage}. */
 export interface SendEitaaMessageParams {
-  /** Your app token. */
   token: string;
-
-  /** Target user's Eitaa id (`chat_id`). */
   chatId: number | string;
-
-  /** Message text. Markdown styling is supported (`**bold**`, `__italic__`, `` `code` ``, links). */
   text: string;
+  /** @default 10000 */
+  timeoutMs?: number;
 }
 
 /**
- * Sends a message to a user from your app.
- * @remarks Requires the user's write access (granted via start button / direct link).
- * Consumes one message credit per send. Success = `{ ok: true, result: "success" }`.
- * @returns `true` on success. Network errors propagate (handle with try/catch).
+ * Sends a message to a user who granted write access. Network errors and timeouts reject.
  */
-export async function sendEitaaMessage({
+export const sendEitaaMessage = ({
   token,
   chatId,
   text,
-}: SendEitaaMessageParams): Promise<boolean> {
-  const response = await fetch(`${EITAAYAR_API}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, chat_id: chatId, text }),
-  });
-
-  if (!response.ok) return false;
-  const data = (await response.json()) as { ok?: boolean };
-
-  return data.ok === true;
-}
+  timeoutMs = 10_000,
+}: SendEitaaMessageParams): Promise<boolean> =>
+  post('sendMessage', { token, chat_id: chatId, text }, timeoutMs);

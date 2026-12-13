@@ -1,44 +1,55 @@
-import { getEitaa } from './env.js';
+/**
+ * Link opening, downloads and deep-link builders.
+ * @see https://developer.eitaa.com/docs/Develop/JsSDK/open-link-and-download
+ */
+import { snakify } from './case.js';
+import { request } from './request.js';
+import type { DownloadFileParams, OpenEitaaLinkOptions, OpenLinkOptions } from './types.js';
+import { getEitaa } from './webapp.js';
 
 /**
- * Builds an Eitaa share link (pure, SSR-safe).
- * - text-only: pass the text as `url` (it becomes the message text).
- * - url + text: both appear in the message preview.
+ * Opens an external link. Call from a user gesture; payment gateways must use this.
+ * @example eitaaOpenLink(url, { tryBrowser: true });
+ */
+export const eitaaOpenLink = (url: string, options?: OpenLinkOptions): void =>
+  getEitaa()?.openLink(url, options && snakify(options));
+
+/** Opens an `eitaa.com` link inside Eitaa. */
+export const eitaaOpenEitaaLink = (url: string, options?: OpenEitaaLinkOptions): void =>
+  getEitaa()?.openEitaaLink(url, options && snakify(options));
+
+/** Requires SDK >= 1.4. Resolves `true` when the download starts. */
+export const eitaaDownloadFile = (params: DownloadFileParams): Promise<boolean> =>
+  request(false, (webApp, resolve) => webApp.downloadFile(snakify(params), resolve));
+
+/**
+ * Builds a share link. Pure and SSR-safe.
  * @see https://developer.eitaa.com/docs/Develop/ShareText/
  */
 export function buildEitaaShareUrl(url: string, text?: string): string {
   const base = `https://eitaa.com/share/url?url=${encodeURIComponent(url)}`;
-  return text !== undefined ? `${base}&text=${encodeURIComponent(text)}` : base;
+  return text === undefined ? base : `${base}&text=${encodeURIComponent(text)}`;
 }
 
-/** Share plain text inside Eitaa (opens the share dialog). Call from a user gesture. */
-export function eitaaShareText(text: string): void {
-  getEitaa()?.openEitaaLink(buildEitaaShareUrl(text));
-}
+/** Opens the share dialog. Pass plain text as `url` to share text only. */
+export const eitaaShare = (url: string, text?: string): void =>
+  eitaaOpenEitaaLink(buildEitaaShareUrl(url, text));
 
-/** Share a URL (optionally with accompanying text) inside Eitaa. Call from a user gesture. */
-export function eitaaShareUrl(url: string, text?: string): void {
-  getEitaa()?.openEitaaLink(buildEitaaShareUrl(url, text));
-}
-
-/** Options for {@link buildEitaaAppLink}. */
 export interface EitaaAppLinkOptions {
-  /** App username (without `@`). */
+  /** App username without `@`. */
   username: string;
-  /** Mini-app short name. Omit for a plain App link. */
+  /** Mini-app short name. */
   shortName?: string;
-  /** Data delivered to the mini-app via `start_param` (mini-apps only). */
+  /** Delivered to the mini-app as `startParam`. */
   startParam?: string;
-  /** Floating ("glass") button label → `btn` query param. */
+  /** Floating button label. */
   buttonText?: string;
 }
 
 /**
- * Builds an App / Mini-App deep link, supporting the floating button (`btn`)
- * and data delivery (`startapp`). Pure, SSR-safe.
+ * Builds an app or mini-app deep link. Pure and SSR-safe.
  * @see https://developer.eitaa.com/docs/Develop/FloatingButton/
  * @see https://developer.eitaa.com/docs/Develop/SendData/
- * @example buildEitaaAppLink({ username: 'store_app', shortName: 'app', startParam: 'p_123', buttonText: 'باز کردن' })
  */
 export function buildEitaaAppLink({
   username,
@@ -46,21 +57,19 @@ export function buildEitaaAppLink({
   startParam,
   buttonText,
 }: EitaaAppLinkOptions): string {
-  const base = `https://eitaa.com/${username}${shortName ? `/${shortName}` : ''}`;
-  const parts: string[] = [];
-  if (startParam !== undefined) parts.push(`startapp=${encodeURIComponent(startParam)}`);
-  if (buttonText !== undefined) parts.push(`btn=${encodeURIComponent(buttonText)}`);
-  return parts.length > 0 ? `${base}?${parts.join('&')}` : base;
+  const path = [username, shortName].filter(Boolean).map((part) => encodeURIComponent(part ?? ''));
+  const query = [
+    startParam === undefined ? '' : `startapp=${encodeURIComponent(startParam)}`,
+    buttonText === undefined ? '' : `btn=${encodeURIComponent(buttonText)}`,
+  ]
+    .filter(Boolean)
+    .join('&');
+  return `https://eitaa.com/${path.join('/')}${query && `?${query}`}`;
 }
 
-/**
- * Reads the launch data (`start_param`), falling back to the `tgWebAppStartParam`
- * URL query param. SSR-safe (returns `undefined` on the server).
- * @see https://developer.eitaa.com/docs/Develop/SendData/
- */
+/** Launch parameter from init data, falling back to `?tgWebAppStartParam=`. */
 export function getEitaaStartParam(): string | undefined {
-  const fromInit = getEitaa()?.initDataUnsafe.start_param;
-  if (fromInit !== undefined) return fromInit;
-  if (typeof window === 'undefined') return undefined;
+  const value = getEitaa()?.initDataUnsafe.start_param;
+  if (value !== undefined || typeof window === 'undefined') return value;
   return new URLSearchParams(window.location.search).get('tgWebAppStartParam') ?? undefined;
 }
