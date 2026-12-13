@@ -39,7 +39,7 @@ export interface SendEitaayarFileParams extends EitaayarSendOptions {
   /** File bytes (`File` is a `Blob` too). Any media or document type. */
   file: Blob;
   /**
-   * Upload file name. Defaults to `file.name` for `File`, otherwise `'file'`.
+   * Upload file name. Defaults to `file.name` when present, otherwise `'file'`.
    * Name GIFs `*.gif` and stickers `*.webp` so Eitaa renders them correctly.
    */
   fileName?: string;
@@ -105,7 +105,7 @@ export const sendEitaayarMessage = ({
  * via the Eitaayar panel API (`/api/TOKEN/sendFile`) as `multipart/form-data`.
  * Resolves `false` on API errors; network errors and timeouts reject.
  *
- * @example await sendEitaayarFile({ token, chatId: 1404, file: new File([bytes], 'photo.jpg'), caption: 'عکس' });
+ * @example await sendEitaayarFile({ token, chatId: 1404, file: new Blob([bytes]), fileName: 'photo.jpg' });
  * @see https://eitaayar.ir/assets/download/API_eitaayar.ir.pdf
  */
 export const sendEitaayarFile = ({
@@ -122,7 +122,8 @@ export const sendEitaayarFile = ({
   if (caption !== undefined) form.append('caption', caption);
   for (const [key, value] of Object.entries(commonFields(options))) form.append(key, String(value));
   // Append the file last; let fetch set the multipart boundary itself.
-  form.append('file', file, fileName ?? (file instanceof File ? file.name : 'file'));
+  // `'name' in file` avoids relying on the `File` global (Node 20+ only).
+  form.append('file', file, fileName ?? ('name' in file && typeof file.name === 'string' ? file.name : 'file'));
   return fetch(`${EITAA_YAR_BOT_API}/${token}/sendFile`, {
     method: 'POST',
     body: form,

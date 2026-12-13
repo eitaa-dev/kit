@@ -14,6 +14,9 @@ export const SDK_ORIGIN = new URL(SDK_URL).origin;
  */
 export const EITAA_YAR_BOT_API = 'https://eitaayar.ir/api';
 
+/** Origin only (scheme + host) — what preconnect actually needs. */
+export const EITAA_YAR_ORIGIN = new URL(EITAA_YAR_BOT_API).origin;
+
 /**
  * Calls to the Eitaayar app API. Server only: they carry your token.
  */
