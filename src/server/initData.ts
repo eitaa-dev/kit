@@ -4,6 +4,13 @@ import type { WebAppInitData, WebAppUser } from '../core/types.js';
 export interface ValidateInitDataOptions {
   /** Maximum age of `auth_date`. Pass `Infinity` to disable. @default 3600 */
   maxAgeSeconds?: number;
+  /**
+   * Opt into Bun's native `CryptoHasher` for HMAC (synchronous, BoringSSL-backed,
+   * faster than Web Crypto for small payloads). Used only when running on Bun;
+   * on Node.js, edge and browsers it is ignored and Web Crypto is used instead,
+   * so enabling it never throws. @default false
+   */
+  useBun?: boolean;
 }
 
 const encoder = new TextEncoder();
@@ -12,6 +19,64 @@ const HMAC = { name: 'HMAC', hash: 'SHA-256' } as const;
 
 const importKey = (key: BufferSource, usage: 'sign' | 'verify') =>
   crypto.subtle.importKey('raw', key, HMAC, false, [usage]);
+
+/** Minimal structural type of Bun's native hasher — no `bun` import or `@types/bun` needed. */
+interface BunHasher {
+  update(data: string | Uint8Array): BunHasher;
+  digest(): Uint8Array;
+}
+type BunHasherCtor = new (algorithm: 'sha256', key?: string | Uint8Array) => BunHasher;
+
+/** Feature-detects `Bun.CryptoHasher` at call time (works with patched globals too). */
+function bunHasher(): BunHasherCtor | undefined {
+  const Ctor = (globalThis as { Bun?: { CryptoHasher?: BunHasherCtor } }).Bun?.CryptoHasher;
+  return typeof Ctor === 'function' ? Ctor : undefined;
+}
+
+/** Decodes the validated 64-char lowercase hex hash into 32 bytes. */
+function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
+  return Uint8Array.from({ length: 32 }, (_, i) => Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16));
+}
+
+/** Constant-time equality for fixed-length MACs (length is public: 32 bytes). */
+function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i]! ^ b[i]!;
+  return diff === 0;
+}
+
+/** HMAC-SHA256 verification: Bun native fast path, else Web Crypto. Never wrong; may fall back. */
+async function verifySignature(
+  token: string,
+  checkString: string,
+  hash: string,
+  useBun: boolean,
+): Promise<boolean> {
+  if (useBun) {
+    const Hasher = bunHasher();
+    if (Hasher) {
+      try {
+        // A keyed CryptoHasher is single-use after digest(), so build a fresh one per HMAC.
+        const secret = new Hasher('sha256', 'WebAppData').update(token).digest();
+        const expected = new Hasher('sha256', secret).update(checkString).digest();
+        return timingSafeEqual(expected, hexToBytes(hash));
+      } catch {
+        // e.g. a stale BoringSSL error queue left by a failed WebCrypto call (Bun bug);
+        // fall back to Web Crypto so validation still completes correctly.
+      }
+    }
+  }
+  const seed = await importKey(encoder.encode('WebAppData'), 'sign');
+  const secret = await crypto.subtle.sign('HMAC', seed, encoder.encode(token));
+  // `verify` compares in constant time.
+  return crypto.subtle.verify(
+    'HMAC',
+    await importKey(secret, 'verify'),
+    hexToBytes(hash),
+    encoder.encode(checkString),
+  );
+}
 
 function parseUser(json: string | null): WebAppUser | undefined {
   if (!json) return undefined;
@@ -27,18 +92,20 @@ function parseUser(json: string | null): WebAppUser | undefined {
 /**
  * Verifies the signature and freshness of `initData` and returns it parsed, with
  * camelCase keys. Returns `null` for anything invalid. Runs on Web Crypto
- * (Node 20+, Bun, edge runtimes); server only, because it needs your token.
+ * (Node 20+, Bun, edge runtimes), or on Bun's native `CryptoHasher` with
+ * `{ useBun: true }`; server only, because it needs your token.
  *
  * Authentication is not authorization: check permissions for `user.id` separately.
  *
  * @example const data = await validateEitaaInitData(initData, process.env.EITAA_TOKEN ?? '');
+ * @example const data = await validateEitaaInitData(initData, token, { useBun: true });
  * @see https://developer.eitaa.com/docs/Develop/JsSDK/init-data
  * @see https://github.com/eitaa/initdata-validation-examples
  */
 export async function validateEitaaInitData(
   initData: string,
   token: string,
-  { maxAgeSeconds = 3600 }: ValidateInitDataOptions = {},
+  { maxAgeSeconds = 3600, useBun = false }: ValidateInitDataOptions = {},
 ): Promise<WebAppInitData | null> {
   if (!initData || !token) return null;
 
@@ -52,19 +119,7 @@ export async function validateEitaaInitData(
     .sort()
     .join('\n');
 
-  const seed = await importKey(encoder.encode('WebAppData'), 'sign');
-  const secret = await crypto.subtle.sign('HMAC', seed, encoder.encode(token));
-  const signature = Uint8Array.from({ length: 32 }, (_, i) =>
-    Number.parseInt(hash.slice(i * 2, i * 2 + 2), 16),
-  );
-  // `verify` compares in constant time.
-  const isValid = await crypto.subtle.verify(
-    'HMAC',
-    await importKey(secret, 'verify'),
-    signature,
-    encoder.encode(checkString),
-  );
-  if (!isValid) return null;
+  if (!(await verifySignature(token, checkString, hash, useBun))) return null;
 
   const authDate = Number(params.get('auth_date'));
   const age = Date.now() / 1000 - authDate;
