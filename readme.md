@@ -96,7 +96,7 @@ bun add @eitaa/webapp-kit
 
 ### ۲. راه‌اندازی در Next.js (App Router)
 
-کامپوننت `EitaaScript` را **فقط در root layout** رندر کنید. این کامپوننت با `preconnect` و `preinit` خودِ `react-dom`، اسکریپت را async و با اولویت بالا fetch می‌کند؛ پارس و hydration بلاک نمی‌شوند. چون SDK روی `<html>` متغیر CSS می‌نویسد، `suppressHydrationWarning` لازم است:
+کامپوننت `EitaaScript` را **فقط در root layout** رندر کنید. این کامپوننت با `preinit` خودِ `react-dom`، اسکریپت را async و با اولویت بالا fetch می‌کند؛ پارس و hydration بلاک نمی‌شوند. چون SDK روی `<html>` متغیر CSS می‌نویسد، `suppressHydrationWarning` لازم است:
 
 <div dir="ltr">
 
@@ -184,7 +184,7 @@ import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
 
 توابع خالص و camelCase. تا پیش از لود SDK **no-op** هستند و خارج از ایتا مقدار امن برمی‌گردانند.
 
-> ⚠️ **استثنا:** توابع <code dir="ltr">eitaaSetFullscreen</code>، <code dir="ltr">eitaaToggleSpeaker</code>، <code dir="ltr">eitaaAddToHomeScreen</code> و <code dir="ltr">eitaaOpenBiometricSettings</code> روی مرورگر معمولی یا کلاینت قدیمی ممکن است از سمت خودِ SDK خطا پرتاب کنند. آن‌ها را در <code dir="ltr">try/catch</code> یا پس از بررسی <code dir="ltr">isEitaaVersionAtLeast</code> صدا بزنید.
+> تابعی که نسخهٔ SDK کافی نداشته باشد (مثل `eitaaSetFullscreen` یا `eitaaToggleSpeaker`) به‌جای خطا، no-op است. توابع Promise-based اگر پیش از لود صدا زده شوند، منتظر SDK می‌مانند و پاسخ اشتباهِ «پشتیبانی نمی‌شود» نمی‌دهند.
 
 ### 🔎 دسترسی و تشخیص
 
@@ -208,15 +208,15 @@ import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
 
 - اگر اسکریپتی با همان `SDK_URL` از قبل باشد (مثلاً کارِ `EitaaScript`) دوباره استفاده می‌شود؛ وگرنه اسکریپت `async` تزریق می‌شود.
 - صفت `crossOrigin` هرگز ست نمی‌شود، چون سرور رسمی هدر CORS نمی‌دهد.
-- **بدون مهلت:** کارهای منتظر هرگز دور ریخته نمی‌شوند؛ اسکریپت هر زمان برسد، صف اجرا می‌شود.
-- تنها شکست قطعی اسکریپت reject می‌شود؛ آن تلاش فراموش می‌شود تا صدای بعدی retry کند. تابع `withEitaa` خودش با backoff از ۱ تا ۳۰ ثانیه تلاش مجدد می‌کند.
+- **بدون معلق ماندن:** اسکریپت کند هر زمان برسد صف اجرا می‌شود. اسکریپتی که پیش از اتصال listener شکست خورده، با `window.load` (یا اگر صفحه قبلاً کامل لود شده، پس از ۲۰ ثانیه) تشخیص داده و دوباره تزریق می‌شود.
+- همهٔ مصرف‌کننده‌ها یک صف و یک تایمر retry مشترک دارند (backoff از ۱ تا ۳۰ ثانیه) و پس از خالی شدن صف، تلاشی انجام نمی‌شود.
 - hash لانچ در زمان evaluate ماژول نگه داشته می‌شود؛ اگر router پیش از اجرای SDK پاکش کند، با `replaceState` برگردانده و پس از خوانده‌شدن دوباره تمیز می‌شود.
 
 ### 🗂️ رویدادها
 
 تابع <code dir="ltr">onEitaaEvent(type, handler)</code> به یک رویداد SDK گوش می‌دهد و در صورت نیاز منتظر لود می‌ماند. کلیدهای payload در handler شما **camelCase** هستند. خروجی unsubscribe است و صدا زدنش پیش از لود SDK هم بی‌خطر است.
 
-> ⚠️ اگر handler وسط اجرای رویداد خودش را unsubscribe کند، به‌دلیل رفتار پیمایش آرایه در SDK ممکن است listener بعدی آن رویداد را از دست بدهد. unsubscribe را به تأخیر بیندازید، مثلاً داخل <code dir="ltr">queueMicrotask</code>.
+> همهٔ هوک‌ها و helperها از یک hub مشترک می‌خوانند: برای هر رویداد فقط یک listener روی SDK ثبت می‌شود و unsubscribe وسط اجرای رویداد بی‌خطر است.
 
 جدول کامل رویدادها:
 
@@ -312,7 +312,7 @@ import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
 
 - پیش‌فرض `0` یعنی بی‌نهایت منتظر می‌ماند، چون UI بومی منطقاً منتظر کاربر است.
 - با مقدار مثبت، اگر callback هرگز صدا نشود (bridge گیرکرده) promise به‌جای hang شدن reject می‌شود.
-- همه callback های تکراری نادیده گرفته می‌شود و خطای همزمان SDK به reject تبدیل می‌شود.
+- callbackهای تکراری نادیده گرفته می‌شوند و خطای همزمان SDK به reject تبدیل می‌شود.
 
 قواعد `PopupParams`: عنوان حداکثر ۶۴ کاراکتر، `message` الزامی و ۱ تا ۲۵۶ کاراکتر، و `buttons` یک تا سه دکمه با `type` یکی از `default`، `ok`، `close`، `cancel` یا `destructive`. فیلد `text` فقط برای `default` و `destructive` الزامی است. مقادیر نامعتبر باعث throw شدن خودِ SDK می‌شوند.
 
@@ -357,7 +357,7 @@ import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
 | <code dir="ltr">watchEitaaGyroscope(onChange, options?)</code> | ژیروسکوپ بر حسب rad/s؛ خروجی تابع stop. |
 | <code dir="ltr">watchEitaaDeviceOrientation(onChange, options?)</code> | جهت دستگاه بر حسب رادیان؛ `needAbsolute` برای جهت مطلق. |
 
-قواعد مشترک: `refreshRate` بین ۲۰ تا ۱۰۰۰ میلی‌ثانیه با پیش‌فرض ۱۰۰۰. سنسور مشترک است، پس گزینه‌های اولین watcher تا توقف آخرین watcher اعمال می‌شود. مقادیر `null` تا اولین خواندن فیلتر می‌شوند.
+قواعد مشترک: `refreshRate` بین ۲۰ تا ۱۰۰۰ میلی‌ثانیه با پیش‌فرض ۱۰۰۰. سنسور مشترک است و با سریع‌ترین نرخ درخواستی اجرا می‌شود؛ remount بدون تغییر، هیچ پیامی به bridge نمی‌فرستد. مقادیر `null` تا اولین خواندن فیلتر می‌شوند.
 
 > ⚠️ رویدادهای شکست سنسور در watcherها مصرف نمی‌شوند. برای دیدن خطا، خودتان با <code dir="ltr">onEitaaEvent('accelerometerFailed', …)</code> گوش بدهید.
 
@@ -412,7 +412,7 @@ import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
 
 | هوک | توضیح کوتاه |
 | ---: | ---: |
-| <code dir="ltr">useEitaaInitData()</code> | شامل `initData`، `initDataUnsafe` و `user`؛ یک‌بار در هر session خوانده می‌شود. |
+| <code dir="ltr">useEitaaInitData()</code> | شامل `initData`، `initDataUnsafe` و `user`؛ پیش از لود و خارج از ایتا `undefined`. |
 | <code dir="ltr">useEitaaStartParam()</code> | پارامتر دیپ‌لینک؛ در وب خالص هم query را می‌بیند و پس از لود SDK ارتقا می‌یابد. |
 
 > 🔐 رشتهٔ خام `initData` را به سرور بفرستید و با `validateEitaaInitData` اعتبارسنجی کنید. `initDataUnsafe` فقط برای نمایش است.
@@ -437,14 +437,14 @@ import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
 
 قواعد `BottomButtonOptions`:
 
-- **فیلد `text` الزامی است.** SDK راهی برای ریست متن ندارد، پس هر owner باید صریحاً متن خودش را بدهد؛ همین جلوی نشت متن بین صفحه‌ها را می‌گیرد.
+- **فیلد `text` الزامی است.** SDK راهی برای ریست متن ندارد. متن بلندتر از ۶۴ کاراکتر بریده می‌شود و متن خالی دکمه را مخفی می‌کند (به‌جای خطای SDK).
 - مقادیر `isActive` و `isVisible` پیش‌فرض `true` و `isLoading` پیش‌فرض `false` هستند.
 - ترتیب اعمال امن است: اول progress و بعد یک `setParams` کامل. دکمهٔ غیرفعال هرگز با پایان لودینگ فعال نمی‌شود و `isLoading` همیشه بر `isActive` اولویت دارد.
 - هنگام unmount، رنگ، افکت درخشش، موقعیت و نمایش ریست و دکمه hide می‌شود تا چیزی به صفحهٔ بعد نشت نکند.
 - کلیک روی دکمهٔ غیرفعال یا در حال لود، handler شما را اجرا نمی‌کند.
-- **در هر صفحه یک owner داشته باشید.**
+- **آخرین owner برنده است:** با unmount آن، وضعیت owner قبلی برمی‌گردد. تغییرات یک commit در یک به‌روزرسانی اعمال می‌شود، پس جابه‌جایی بین دو صفحه دکمه را چشمک نمی‌زند.
 
-قواعد دکمه‌های هدر: handlerها در یک **پشتهٔ LIFO** ثبت می‌شوند، پس با یک کلیک فقط آخرین owner فعال اجرا می‌شود و با unmount آن، owner قبلی برمی‌گردد. نمایش دکمه **مرجع‌شماری** می‌شود، بنابراین رفتن یک کامپوننت دکمه را برای بقیه خاموش نمی‌کند.
+قواعد دکمه‌های هدر: ownerها در یک **پشتهٔ LIFO** ثبت می‌شوند؛ فقط آخرین owner کلیک را دریافت می‌کند و دکمه تا وقتی حداقل یک owner هست نمایش داده می‌شود. توجه: React افکت فرزند را پیش از والد اجرا می‌کند، پس اگر هر دو هم‌زمان mount شوند، والد برنده است.
 
 > ⚠️ هوک `useEitaaBackButton` را در صفحهٔ اصلی استفاده نکنید تا ناوبری بازگشت دستگاه درست بماند.
 
@@ -464,7 +464,7 @@ import type { WebAppUser, ThemeParams } from '@eitaa/webapp-kit';
 
 فقط سمت سرور؛ توکن شما در این فراخوانی‌ها حمل می‌شود. روی Web Crypto کار می‌کند و هیچ <code dir="ltr">node:</code> import ندارد.
 
-> 🔒 این entry در `exports` شرط `browser` دارد؛ اگر در باندل کلاینت import شود، به یک ماژول خطادار resolve می‌شود و به‌جای نشت توکن، فوراً خطا می‌گیرید.
+> 🔒 این entry در `exports` شرط `browser` دارد و اگر در باندل کلاینت import شود فوراً خطا می‌دهد؛ شرط‌های `edge-light` و `workerd` پیش از آن قرار دارند تا در runtimeهای edge درست resolve شود.
 
 | تابع | توضیح کوتاه |
 | ---: | ---: |
@@ -489,6 +489,8 @@ interface ValidateInitDataOptions {
 </div>
 
 الگوریتم: نخست <code dir="ltr">HMAC_SHA256(key = "WebAppData", msg = token)</code> برای ساخت secret، سپس <code dir="ltr">HMAC_SHA256(secret, checkString)</code> که `checkString` از جفت‌های کلید و مقدار مرتب‌شده با newline و بدون `hash` ساخته می‌شود. مقایسه **constant-time** است. تازگی `auth_date` با ۶۰ ثانیه clock-skew سنجیده می‌شود.
+
+- ورودی غیررشته‌ای یا بلندتر از ۸۱۹۲ کاراکتر `null` می‌شود. درخواست‌های Eitaayar redirect را دنبال نمی‌کنند و توکنی که بتواند مسیر URL را تغییر دهد `TypeError` می‌دهد.
 
 - گزینهٔ <code dir="ltr">useBun: true</code> مسیر همگام و سریع‌تر را فعال می‌کند؛ روی Node و edge نادیده گرفته می‌شود و هرگز throw نمی‌کند.
 - **مقدار نامعتبر `maxAgeSeconds`** مانند `NaN`، منفی یا غیرعدد، به‌جای خاموش کردن بی‌صدای بررسی انقضا، `TypeError` پرتاب می‌کند. این جلوی خطای رایج env خالی را می‌گیرد.
