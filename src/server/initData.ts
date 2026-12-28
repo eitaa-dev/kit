@@ -15,6 +15,8 @@ export interface ValidateInitDataOptions {
 
 const encoder = new TextEncoder();
 const CLOCK_SKEW_SECONDS = 60;
+/** Real launch data is far smaller; bounds the parsing and hashing cost of hostile input. */
+const MAX_INIT_DATA_LENGTH = 8192;
 const HMAC = { name: 'HMAC', hash: 'SHA-256' } as const;
 
 const importKey = (key: BufferSource, usage: 'sign' | 'verify') =>
@@ -35,7 +37,9 @@ function bunHasher(): BunHasherCtor | undefined {
 
 /** Decodes the validated 64-char lowercase hex hash into 32 bytes. */
 function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from({ length: 32 }, (_, i) => Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16));
+  return Uint8Array.from({ length: 32 }, (_, i) =>
+    Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16),
+  );
 }
 
 /** Constant-time equality for fixed-length MACs (length is public: 32 bytes). */
@@ -46,7 +50,29 @@ function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
-/** HMAC-SHA256 verification: Bun native fast path, else Web Crypto. Never wrong; may fall back. */
+// Deriving the Web Crypto key costs three operations; do it once per token.
+let cachedToken: string | undefined;
+let cachedKey: Promise<CryptoKey> | undefined;
+
+async function deriveKey(token: string): Promise<CryptoKey> {
+  const seed = await importKey(encoder.encode('WebAppData'), 'sign');
+  return importKey(await crypto.subtle.sign('HMAC', seed, encoder.encode(token)), 'verify');
+}
+
+function verifyKey(token: string): Promise<CryptoKey> {
+  if (!cachedKey || token !== cachedToken) {
+    cachedToken = token;
+    const key = deriveKey(token);
+    cachedKey = key;
+    // Never cache a failure.
+    key.catch(() => {
+      if (cachedKey === key) cachedKey = undefined;
+    });
+  }
+  return cachedKey;
+}
+
+/** HMAC-SHA256 verification: Bun native fast path, else Web Crypto. */
 async function verifySignature(
   token: string,
   checkString: string,
@@ -62,17 +88,14 @@ async function verifySignature(
         const expected = new Hasher('sha256', secret).update(checkString).digest();
         return timingSafeEqual(expected, hexToBytes(hash));
       } catch {
-        // e.g. a stale BoringSSL error queue left by a failed WebCrypto call (Bun bug);
-        // fall back to Web Crypto so validation still completes correctly.
+        // e.g. a stale BoringSSL error queue left by a failed WebCrypto call (Bun bug).
       }
     }
   }
-  const seed = await importKey(encoder.encode('WebAppData'), 'sign');
-  const secret = await crypto.subtle.sign('HMAC', seed, encoder.encode(token));
   // `verify` compares in constant time.
   return crypto.subtle.verify(
     'HMAC',
-    await importKey(secret, 'verify'),
+    await verifyKey(token),
     hexToBytes(hash),
     encoder.encode(checkString),
   );
@@ -107,13 +130,17 @@ export async function validateEitaaInitData(
   token: string,
   { maxAgeSeconds = 3600, useBun = false }: ValidateInitDataOptions = {},
 ): Promise<WebAppInitData | null> {
-    if (typeof maxAgeSeconds !== 'number' || Number.isNaN(maxAgeSeconds) || maxAgeSeconds < 0) {
+  if (typeof maxAgeSeconds !== 'number' || Number.isNaN(maxAgeSeconds) || maxAgeSeconds < 0) {
     throw new TypeError(
       '[eitaa] maxAgeSeconds must be a non-negative number (or Infinity to disable the freshness check).',
     );
   }
 
-  if (!initData || !token) return null;
+  // Request bodies are untyped: anything but a bounded string is simply invalid.
+  if (typeof initData !== 'string' || !initData || initData.length > MAX_INIT_DATA_LENGTH) {
+    return null;
+  }
+  if (!token) return null;
 
   const params = new URLSearchParams(initData);
   const hash = params.get('hash');

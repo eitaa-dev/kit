@@ -17,5 +17,6 @@ export function eitaaSetButton(name: BottomButtonName, params: BottomButtonParam
 export function eitaaSetButtonLoading(name: BottomButtonName, isLoading: boolean): void {
   const button = getEitaa()?.[name];
   if (isLoading) button?.showProgress();
-  else button?.hideProgress();
+  // `hideProgress()` re-enables the button, so never call it without a visible spinner.
+  else if (button?.isProgressVisible) button.hideProgress();
 }

@@ -18,9 +18,14 @@ export const eitaaOpenLink = (url: string, options?: OpenLinkOptions): void =>
 export const eitaaOpenEitaaLink = (url: string, options?: OpenEitaaLinkOptions): void =>
   getEitaa()?.openEitaaLink(url, options && snakify(options));
 
-/** Requires SDK >= 1.4. Resolves `true` when the download starts. */
+/** SDK >= 1.4. Resolves `true` when the download starts, `false` if unsupported. */
 export const eitaaDownloadFile = (params: DownloadFileParams): Promise<boolean> =>
-  request(false, (webApp, resolve) => webApp.downloadFile(snakify(params), resolve));
+  request(
+    false,
+    (webApp, resolve) => webApp.downloadFile(snakify(params), resolve),
+    undefined,
+    '1.4',
+  );
 
 /**
  * Builds a share link. Pure and SSR-safe.

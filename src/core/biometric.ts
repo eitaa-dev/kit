@@ -20,32 +20,42 @@ export interface BiometricAuthResult {
   token?: string;
 }
 
-/** Initializes the manager and resolves its state, or `undefined` if unsupported. */
-export const eitaaInitBiometric = (): Promise<BiometricState | undefined> =>
-  request<BiometricState | undefined>(undefined, (webApp, resolve) => {
-    if (!webApp.isVersionAtLeast('1.6')) {
-      resolve(undefined);
-      return;
-    }
-    const manager = webApp.BiometricManager;
-    if (!manager) {
-      resolve(undefined);
-      return;
-    }
-    const read = (): void =>
-      resolve({
-        isInited: manager.isInited,
-        isBiometricAvailable: manager.isBiometricAvailable,
-        biometricType: manager.biometricType,
-        isAccessRequested: manager.isAccessRequested,
-        isAccessGranted: manager.isAccessGranted,
-        isBiometricTokenSaved: manager.isBiometricTokenSaved,
-        deviceId: manager.deviceId,
-      });
-    // The SDK does not call back again for an already initialized manager.
-    if (manager.isInited) read();
-    else manager.init(read);
+let initializing: Promise<BiometricState | undefined> | undefined;
+
+/**
+ * Initializes the manager and resolves its state, or `undefined` if unsupported.
+ * Concurrent calls share one native request.
+ */
+export function eitaaInitBiometric(): Promise<BiometricState | undefined> {
+  initializing ??= request<BiometricState | undefined>(
+    undefined,
+    (webApp, resolve) => {
+      const manager = webApp.BiometricManager;
+      if (!manager) {
+        resolve(undefined);
+        return;
+      }
+      const read = (): void =>
+        resolve({
+          isInited: manager.isInited,
+          isBiometricAvailable: manager.isBiometricAvailable,
+          biometricType: manager.biometricType,
+          isAccessRequested: manager.isAccessRequested,
+          isAccessGranted: manager.isAccessGranted,
+          isBiometricTokenSaved: manager.isBiometricTokenSaved,
+          deviceId: manager.deviceId,
+        });
+      // The SDK does not call back again for an already initialized manager.
+      if (manager.isInited) read();
+      else manager.init(read);
+    },
+    undefined,
+    '1.6',
+  ).finally(() => {
+    initializing = undefined;
   });
+  return initializing;
+}
 
 /** @param reason Shown to the user (max 128 characters). */
 export const eitaaRequestBiometricAccess = (reason?: string): Promise<boolean> =>
@@ -74,7 +84,8 @@ export const eitaaUpdateBiometricToken = (token: string): Promise<boolean> =>
     else manager.updateBiometricToken(token, resolve);
   });
 
-/** Call from a user gesture only. */
+/** Call from a user gesture, after {@link eitaaInitBiometric}. A no-op otherwise. */
 export const eitaaOpenBiometricSettings = (): void => {
-  getEitaa()?.BiometricManager?.openSettings();
+  const manager = getEitaa()?.BiometricManager;
+  if (manager?.isInited && manager.isBiometricAvailable) manager.openSettings();
 };

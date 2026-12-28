@@ -30,8 +30,9 @@ export type AccelerometerOptions = CamelKeys<Sdk.AccelerometerStartParams>;
 export type GyroscopeOptions = CamelKeys<Sdk.GyroscopeStartParams>;
 export type DeviceOrientationOptions = CamelKeys<Sdk.DeviceOrientationStartParams>;
 
-type SdkPayload<K extends Sdk.WebAppEventType> =
-  Parameters<Sdk.WebAppEventMap[K]> extends [infer P] ? P : undefined;
+type SdkPayload<K extends Sdk.WebAppEventType> = Parameters<Sdk.WebAppEventMap[K]> extends [infer P]
+  ? P
+  : undefined;
 
 /** camelCase payload of an SDK event (`undefined` for events without one). */
 export type EitaaEventPayload<K extends Sdk.WebAppEventType> = CamelKeys<SdkPayload<K>>;

@@ -13,7 +13,7 @@ export interface EitaaInitData {
 }
 
 /**
- * Launch data, read once per session.
+ * Launch data, read once per session. `undefined` before the SDK loads and outside Eitaa.
  * Never authorize from `initDataUnsafe`; validate `initData` with `/server`.
  * @see https://developer.eitaa.com/docs/Develop/JsSDK/init-data
  */
@@ -22,6 +22,7 @@ export const useEitaaInitData: () => EitaaInitData | undefined = /* @__PURE__ */
 >(
   [],
   (webApp) => {
+    if (!webApp.initData) return undefined;
     const { user: rawUser, ...rest } = webApp.initDataUnsafe;
     const user = rawUser && camelize(rawUser);
     return {

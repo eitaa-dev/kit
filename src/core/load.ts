@@ -5,81 +5,46 @@ import { getEitaa } from './webapp.js';
 export interface LoadEitaaOptions {
   /** CSP nonce for the injected script. */
   nonce?: string;
-  /**
-   * @deprecated Ignored. A deadline used to discard queued work on slow networks;
-   * loading now waits for the script however long it takes.
-   */
+  /** @deprecated Ignored: loading waits for the script however long it takes. */
   timeoutMs?: number;
 }
 
-/** Launch hash, captured at module evaluation — before any router can strip it. */
+/**
+ * Deadline used only when a foreign `<script>` is found after `window.load`: its `error`
+ * event may already have fired, and nothing else would ever settle the promise.
+ */
+const STALE_SCRIPT_MS = 20_000;
+
+/** Captured at module evaluation, before any router can strip it. */
 const launchHash = typeof window === 'undefined' ? '' : (window.location?.hash ?? '');
-let hashRestored = false;
-
-/** Puts the launch hash back if a router cleared it before the SDK executed. */
-function preserveLaunchHash(): void {
-  if (typeof window === 'undefined' || hashRestored) return;
-  if (!launchHash.includes('tgWebAppData') || window.location.hash) return;
-  // replaceState fires neither popstate nor hashchange, so routers never notice.
-  window.history.replaceState(
-    window.history.state,
-    '',
-    window.location.pathname + window.location.search + launchHash,
-  );
-  hashRestored = true;
-}
-
-/** Removes the hash again once the SDK has parsed it, leaving the router's URL intact. */
-function restoreLaunchHash(): void {
-  if (!hashRestored || typeof window === 'undefined') return;
-  hashRestored = false;
-  // Only undo our own change; never drop a hash the app set in the meantime.
-  if (window.location.hash !== launchHash) return;
-  window.history.replaceState(
-    window.history.state,
-    '',
-    window.location.pathname + window.location.search,
-  );
-}
 
 let pending: Promise<EitaaWebApp> | undefined;
-let ticker: ReturnType<typeof setInterval> | undefined;
-const failedScripts = new WeakSet<HTMLScriptElement>();
+const failedScripts = /* @__PURE__ */ new WeakSet<HTMLScriptElement>();
 
 /**
- * Safety net for a script that was already in the document and finished loading before
- * we could attach listeners: its `load` event never fires again. Runs only while a load
- * is pending and never rejects — a slow network is not an error.
+ * Puts the launch hash back if a router cleared it before the SDK executed.
+ * Returns a function that undoes exactly that change.
  */
-function startTicker(check: () => void): void {
-  if (ticker !== undefined) return;
-  let ticks = 0;
-  // Bounded: the race it covers resolves in milliseconds, and a blocked script must
-  // not leave a timer polling forever. The load/error listeners stay armed regardless.
-  ticker = setInterval(() => {
-    ticks += 1;
-    if (ticks > 20) {
-      stopTicker();
-      return;
-    }
-    check();
-  }, 500);
-}
-
-function stopTicker(): void {
-  clearInterval(ticker);
-  ticker = undefined;
+function exposeLaunchHash(): () => void {
+  const { location, history } = window;
+  if (location.hash || !launchHash.includes('tgWebAppData')) return () => {};
+  const write = (hash: string): void =>
+    history.replaceState(history.state, '', location.pathname + location.search + hash);
+  write(launchHash);
+  return () => {
+    // Never drop a hash the app has set in the meantime.
+    if (location.hash === launchHash) write('');
+  };
 }
 
 /**
  * Loads the SDK once and shares the promise between all callers.
  *
- * Reuses a `<script>` that already points at {@link SDK_URL} (for example one rendered
- * by `<EitaaScript />`), otherwise injects an `async` one. `crossOrigin` is never set:
- * the SDK endpoint does not send CORS headers.
+ * Reuses a `<script>` that already points at {@link SDK_URL} (for example the one from
+ * `<EitaaScript />`), otherwise injects an `async` one. `crossOrigin` is never set: the
+ * SDK endpoint does not send CORS headers.
  *
- * Never times out: queued work is never discarded. Only a definitive script failure
- * rejects, and that attempt is forgotten so the next call retries with a fresh script.
+ * Rejects only when the script has definitively failed; the next call then retries.
  *
  * @example const webApp = await loadEitaa();
  */
@@ -91,103 +56,108 @@ export function loadEitaa({ nonce }: LoadEitaaOptions = {}): Promise<EitaaWebApp
   }
 
   pending ??= new Promise<EitaaWebApp>((resolve, reject) => {
-    preserveLaunchHash();
+    const restoreHash = exposeLaunchHash();
+    const found = [
+      ...document.querySelectorAll<HTMLScriptElement>(`script[src^="${SDK_URL}"]`),
+    ].find((node) => !failedScripts.has(node));
+    const script = found ?? document.createElement('script');
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const found = document.querySelector<HTMLScriptElement>(`script[src="${SDK_URL}"]`);
-    const existing = found && !failedScripts.has(found) ? found : undefined;
-    const script = existing ?? document.createElement('script');
-    let settled = false;
-
-    const succeed = (webApp: EitaaWebApp): void => {
-      if (settled) return;
-      settled = true;
-      script.removeEventListener('load', onLoad);
-      script.removeEventListener('error', onFail);
-      stopTicker();
+    const settle = (): void => {
+      clearTimeout(timer);
+      script.removeEventListener('load', settle);
+      script.removeEventListener('error', settle);
+      window.removeEventListener('load', settle);
       pending = undefined;
-      restoreLaunchHash();
-      resolve(webApp);
-    };
-    const onLoad = (): void => {
+      restoreHash();
       const webApp = getEitaa();
-      if (webApp) succeed(webApp);
-      else onFail();
-    };
-    const onFail = (): void => {
-      if (settled) return;
-      settled = true;
-      script.removeEventListener('load', onLoad);
-      script.removeEventListener('error', onFail);
-      stopTicker();
-      pending = undefined;
-      // Drop a script we injected; never remove a framework-rendered node, only
-      // remember it as failed so the next attempt injects a fresh one.
-      if (existing) failedScripts.add(existing);
+      if (webApp) {
+        resolve(webApp);
+        return;
+      }
+      // Remove only our own node; a framework-rendered one is just skipped next time.
+      if (found) failedScripts.add(script);
       else script.remove();
       reject(new Error('[eitaa] Failed to load the SDK.'));
     };
 
-    script.addEventListener('load', onLoad);
-    script.addEventListener('error', onFail);
+    script.addEventListener('load', settle);
+    script.addEventListener('error', settle);
 
-    if (!existing) {
+    if (!found) {
       script.src = SDK_URL;
       script.async = true;
       if (nonce) script.nonce = nonce;
       document.head.appendChild(script);
+    } else if (document.readyState === 'complete') {
+      timer = setTimeout(settle, STALE_SCRIPT_MS);
+    } else {
+      // Every script in the document has run or failed once `window.load` fires.
+      window.addEventListener('load', settle);
     }
-
-    startTicker(() => {
-      const webApp = getEitaa();
-      if (webApp) succeed(webApp);
-    });
   });
 
   return pending;
 }
 
+type Task = (webApp: EitaaWebApp) => void;
+
+// One queue and one retry timer for every waiting consumer.
+const queue = /* @__PURE__ */ new Set<Task>();
+let isDraining = false;
+let retryDelay = 1_000;
+
+function drain(): void {
+  isDraining = true;
+  loadEitaa().then(
+    (webApp) => {
+      isDraining = false;
+      retryDelay = 1_000;
+      // One microtask per consumer: an error in one never stops the others.
+      for (const task of queue) queueMicrotask(() => task(webApp));
+      queue.clear();
+    },
+    () => {
+      setTimeout(() => {
+        isDraining = false;
+        if (queue.size) drain();
+      }, retryDelay);
+      retryDelay = Math.min(retryDelay * 2, 30_000);
+    },
+  );
+}
+
 /**
- * Runs `setup` with the SDK: synchronously when it is already loaded (no flicker on
- * navigation), otherwise whenever loading succeeds — however late. A failed load is
- * retried with capped backoff while the consumer stays active, so a slow or briefly
- * offline network can never leave a mounted feature dead until reload.
+ * Runs `setup` with the SDK: synchronously when it is already loaded, otherwise as soon
+ * as loading succeeds. A failed load is retried with capped backoff (1 s to 30 s) while
+ * at least one consumer is still waiting.
  *
- * @returns A disposer that cancels pending work and runs the setup's cleanup. Idempotent.
+ * @returns An idempotent disposer that cancels pending work and runs the setup's cleanup.
  */
 export function withEitaa(setup: (webApp: EitaaWebApp) => (() => void) | void): () => void {
   if (typeof document === 'undefined') return () => {};
 
-  let active = true;
-  let released = false;
+  let isActive = true;
   let cleanup: (() => void) | void;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let retryDelay = 1_000;
-
-  const attempt = (): void => {
-    if (!active) return;
-    const webApp = getEitaa();
-    if (webApp) {
-      cleanup = setup(webApp);
-      return;
-    }
-    void loadEitaa().then(
-      (loaded) => {
-        if (active) cleanup = setup(loaded);
-      },
-      () => {
-        if (!active) return;
-        timer = setTimeout(attempt, retryDelay);
-        retryDelay = Math.min(retryDelay * 2, 30_000);
-      },
-    );
+  const task: Task = (webApp) => {
+    if (!isActive) return;
+    const result = setup(webApp);
+    // `setup` may have disposed itself re-entrantly.
+    if (isActive) cleanup = result;
+    else result?.();
   };
-  attempt();
+
+  const webApp = getEitaa();
+  if (webApp) task(webApp);
+  else {
+    queue.add(task);
+    if (!isDraining) drain();
+  }
 
   return () => {
-    if (released) return;
-    released = true;
-    active = false;
-    clearTimeout(timer);
+    if (!isActive) return;
+    isActive = false;
+    queue.delete(task);
     cleanup?.();
     cleanup = undefined;
   };

@@ -1,5 +1,6 @@
 import type { EitaaWebApp, WebAppEventType } from '@eitaa/webapp-types';
 import { useSyncExternalStore } from 'react';
+import { onEitaaEvent } from '../core/events.js';
 import { withEitaa } from '../core/load.js';
 import { getEitaa } from '../core/webapp.js';
 
@@ -16,8 +17,8 @@ function isShallowEqual(a: unknown, b: unknown): boolean {
 }
 
 /**
- * Creates a hook backed by a module-level cache, so data survives unmounts and client
- * navigation and is available on the first render afterwards.
+ * The one store factory behind every data hook. Snapshots are cached at module level, so
+ * they survive unmounts and navigation; events come from the shared hub.
  *
  * @param events SDK events that change the value. Empty means it never changes.
  * @param read Derives a flat snapshot from the SDK.
@@ -30,50 +31,32 @@ export function createEitaaHook<T>(
 ): () => T {
   let snapshot = serverValue;
   let hasRead = false;
-  let dispose: (() => void) | undefined;
-  const listeners = new Set<() => void>();
+  let subscribers = 0;
 
-  const refresh = (): boolean => {
+  const sync = (): void => {
     const webApp = getEitaa();
-    if (!webApp || (hasRead && events.length === 0)) return false;
-    const next = read(webApp);
+    if (!webApp || (hasRead && !events.length)) return;
     hasRead = true;
-    if (isShallowEqual(snapshot, next)) return false;
-    snapshot = next;
-    return true;
+    const next = read(webApp);
+    if (!isShallowEqual(snapshot, next)) snapshot = next;
   };
 
-  const emit = (): void => {
-    for (const listener of listeners) listener();
-  };
-  const update = (): void => {
-    if (refresh()) emit();
-  };
-
-  const subscribe = (listener: () => void): (() => void) => {
-    listeners.add(listener);
-    dispose ??= withEitaa((webApp) => {
-      for (const event of events) webApp.onEvent(event, update);
-      // Listeners re-read even if another caller already refreshed the cache.
-      refresh();
-      emit();
-      return () => {
-        for (const event of events) webApp.offEvent(event, update);
-      };
-    });
-
+  const subscribe = (notify: () => void): (() => void) => {
+    subscribers += 1;
+    const update = (): void => {
+      sync();
+      notify();
+    };
+    const disposers = [withEitaa(update), ...events.map((event) => onEitaaEvent(event, update))];
     return () => {
-      listeners.delete(listener);
-      if (listeners.size === 0) {
-        dispose?.();
-        dispose = undefined;
-      }
+      subscribers -= 1;
+      for (const dispose of disposers) dispose();
     };
   };
 
+  // While subscribed, events keep the cache fresh; otherwise catch up on read.
   const getSnapshot = (): T => {
-    // While subscribed, events keep the cache fresh; otherwise catch up on read.
-    if (!dispose || !hasRead) refresh();
+    if (!subscribers || !hasRead) sync();
     return snapshot;
   };
   const getServerSnapshot = (): T => serverValue;

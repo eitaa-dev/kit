@@ -1,56 +1,56 @@
 import type { EitaaWebApp } from '@eitaa/webapp-types';
-import { getEitaaClient } from './webapp.js';
+import { loadEitaa } from './load.js';
+import { getEitaa } from './webapp.js';
 
 export interface RequestOptions {
   /**
    * Reject if the native callback never fires (stuck bridge).
-   * `0` waits indefinitely — native UI legitimately waits for the user. @default 0
+   * `0` waits indefinitely, because native UI waits for the user. @default 0
    */
   timeoutMs?: number;
 }
 
 /**
  * Turns a callback-based SDK method into a promise.
- * Resolves `fallback` outside Eitaa, rejects if the SDK throws, ignores duplicate
- * callbacks, and optionally rejects after `timeoutMs` instead of hanging forever.
+ *
+ * Runs synchronously when the SDK is loaded (keeping the user gesture), otherwise waits
+ * for it, so an early call is never answered with a false "unsupported". Resolves
+ * `fallback` outside Eitaa, below `minVersion`, or if the script fails; rejects if the
+ * SDK throws.
  */
 export function request<T>(
   fallback: T,
   invoke: (webApp: EitaaWebApp, resolve: (value: T) => void) => void,
   { timeoutMs = 0 }: RequestOptions = {},
+  minVersion?: string,
 ): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const webApp = getEitaaClient();
-    if (!webApp) {
-      resolve(fallback);
-      return;
-    }
+  const run = (webApp: EitaaWebApp): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      if (webApp.platform === 'unknown' || (minVersion && !webApp.isVersionAtLeast(minVersion))) {
+        resolve(fallback);
+        return;
+      }
+      const timer =
+        timeoutMs > 0 && timeoutMs < Infinity
+          ? setTimeout(
+              () => reject(new Error(`[eitaa] Native request timed out after ${timeoutMs} ms.`)),
+              timeoutMs,
+            )
+          : undefined;
+      // A promise settles once, so duplicate native callbacks are ignored for free.
+      try {
+        invoke(webApp, (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        });
+      } catch (error) {
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
 
-    let settled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const finish = (): void => {
-      settled = true;
-      clearTimeout(timer);
-    };
-
-    if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
-      timer = setTimeout(() => {
-        if (settled) return;
-        finish();
-        reject(new Error(`[eitaa] The native request timed out after ${timeoutMs} ms.`));
-      }, timeoutMs);
-    }
-
-    try {
-      invoke(webApp, (value) => {
-        if (settled) return;
-        finish();
-        resolve(value);
-      });
-    } catch (error) {
-      if (settled) return;
-      finish();
-      reject(error instanceof Error ? error : new Error(String(error)));
-    }
-  });
+  const webApp = getEitaa();
+  if (webApp) return run(webApp);
+  if (typeof document === 'undefined') return Promise.resolve(fallback);
+  return loadEitaa().then(run, () => fallback);
 }

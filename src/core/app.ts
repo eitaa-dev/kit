@@ -48,14 +48,22 @@ export function eitaaSetOrientationLock(isLocked: boolean): void {
   else webApp?.unlockOrientation();
 }
 
-/** Requires SDK >= 1.3. The result arrives as `fullscreenChanged` / `fullscreenFailed`. */
+/** SDK >= 1.3, otherwise a no-op. The result arrives as `fullscreenChanged` / `fullscreenFailed`. */
 export function eitaaSetFullscreen(isFullscreen: boolean): void {
   const webApp = getEitaa();
-  if (isFullscreen) webApp?.requestFullscreen();
-  else webApp?.exitFullscreen();
+  if (!webApp?.isVersionAtLeast('1.3')) return;
+  if (isFullscreen) webApp.requestFullscreen();
+  else webApp.exitFullscreen();
 }
 
-/** Requires SDK >= 1.6. */
-export const eitaaToggleSpeaker = (): void => getEitaa()?.requestToggleSpeaker();
-/** Requires SDK >= 1.3. */
-export const eitaaAddToHomeScreen = (): void => getEitaa()?.addToHomeScreen();
+/** SDK >= 1.6, otherwise a no-op. */
+export function eitaaToggleSpeaker(): void {
+  const webApp = getEitaa();
+  if (webApp?.isVersionAtLeast('1.6')) webApp.requestToggleSpeaker();
+}
+
+/** SDK >= 1.3, otherwise a no-op. */
+export function eitaaAddToHomeScreen(): void {
+  const webApp = getEitaa();
+  if (webApp?.isVersionAtLeast('1.3')) webApp.addToHomeScreen();
+}

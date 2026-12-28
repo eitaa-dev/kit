@@ -9,7 +9,11 @@ import { getEitaaClient } from './webapp.js';
 
 /** Resolves when the alert is closed. */
 export const eitaaShowAlert = (message: string, options?: RequestOptions): Promise<void> =>
-  request<void>(undefined, (webApp, resolve) => webApp.showAlert(message, () => resolve()), options);
+  request<void>(
+    undefined,
+    (webApp, resolve) => webApp.showAlert(message, () => resolve()),
+    options,
+  );
 
 /** Resolves `true` when the user confirms. */
 export const eitaaShowConfirm = (message: string, options?: RequestOptions): Promise<boolean> =>

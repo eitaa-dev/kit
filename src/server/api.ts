@@ -1,16 +1,5 @@
-import { EITAA_YAR_API } from "../core/constants.js";
-
-async function post(path: string, body: object, timeoutMs: number): Promise<boolean> {
-  const response = await fetch(`${EITAA_YAR_API}/${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (!response.ok) return false;
-  const data: unknown = await response.json().catch(() => null);
-  return typeof data === 'object' && data !== null && 'ok' in data && data.ok === true;
-}
+import { EITAA_YAR_API } from '../core/constants.js';
+import { postOk } from './http.js';
 
 export interface VerifyEitaaHashParams {
   token: string;
@@ -31,7 +20,8 @@ export const verifyEitaaHash = ({
   hash,
   ip,
   timeoutMs = 10_000,
-}: VerifyEitaaHashParams): Promise<boolean> => post('verify', { token, hash, ip }, timeoutMs);
+}: VerifyEitaaHashParams): Promise<boolean> =>
+  postOk(`${EITAA_YAR_API}/verify`, JSON.stringify({ token, hash, ip }), timeoutMs);
 
 export interface SendEitaaMessageParams {
   token: string;
@@ -50,4 +40,8 @@ export const sendEitaaMessage = ({
   text,
   timeoutMs = 10_000,
 }: SendEitaaMessageParams): Promise<boolean> =>
-  post('sendMessage', { token, chat_id: chatId, text }, timeoutMs);
+  postOk(
+    `${EITAA_YAR_API}/sendMessage`,
+    JSON.stringify({ token, chat_id: chatId, text }),
+    timeoutMs,
+  );

@@ -1,4 +1,5 @@
 import { EITAA_YAR_BOT_API } from '../core/constants.js';
+import { postOk } from './http.js';
 
 /**
  * Optional settings shared by the Eitaayar send methods. Wire keys follow the
@@ -70,11 +71,16 @@ function commonFields({
   return fields;
 }
 
-/** `true` only for HTTP 2xx with `{ ok: true }` — same contract as `api.ts`. */
-async function toOk(response: Response): Promise<boolean> {
-  if (!response.ok) return false;
-  const data: unknown = await response.json().catch(() => null);
-  return typeof data === 'object' && data !== null && 'ok' in data && data.ok === true;
+/**
+ * The token is part of the URL path: reject anything that could change the path, query or
+ * host before it reaches `fetch`.
+ */
+function botUrl(token: string, method: string): string {
+  const value = token.trim();
+  if (!value || /^\.+$|[\s/\\?#%]/.test(value)) {
+    throw new TypeError('[eitaa] Invalid Eitaayar token.');
+  }
+  return `${EITAA_YAR_BOT_API}/${value}/${method}`;
 }
 
 /**
@@ -86,19 +92,18 @@ async function toOk(response: Response): Promise<boolean> {
  * @example await sendEitaayarMessage({ token, chatId: 'my_channel', text: 'سلام!', pin: true });
  * @see https://eitaayar.ir/assets/download/API_eitaayar.ir.pdf
  */
-export const sendEitaayarMessage = ({
+export const sendEitaayarMessage = async ({
   token,
   chatId,
   text,
   timeoutMs = 10_000,
   ...options
 }: SendEitaayarMessageParams): Promise<boolean> =>
-  fetch(`${EITAA_YAR_BOT_API}/${token}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, ...commonFields(options) }),
-    signal: AbortSignal.timeout(timeoutMs),
-  }).then(toOk);
+  postOk(
+    botUrl(token, 'sendMessage'),
+    JSON.stringify({ chat_id: chatId, text, ...commonFields(options) }),
+    timeoutMs,
+  );
 
 /**
  * Sends a file (photo, video, audio, document, GIF, sticker…) to a channel/group
@@ -108,7 +113,7 @@ export const sendEitaayarMessage = ({
  * @example await sendEitaayarFile({ token, chatId: 1404, file: new Blob([bytes]), fileName: 'photo.jpg' });
  * @see https://eitaayar.ir/assets/download/API_eitaayar.ir.pdf
  */
-export const sendEitaayarFile = ({
+export const sendEitaayarFile = async ({
   token,
   chatId,
   file,
@@ -121,12 +126,11 @@ export const sendEitaayarFile = ({
   form.append('chat_id', String(chatId));
   if (caption !== undefined) form.append('caption', caption);
   for (const [key, value] of Object.entries(commonFields(options))) form.append(key, String(value));
-  // Append the file last; let fetch set the multipart boundary itself.
-  // `'name' in file` avoids relying on the `File` global (Node 20+ only).
-  form.append('file', file, fileName ?? ('name' in file && typeof file.name === 'string' ? file.name : 'file'));
-  return fetch(`${EITAA_YAR_BOT_API}/${token}/sendFile`, {
-    method: 'POST',
-    body: form,
-    signal: AbortSignal.timeout(timeoutMs),
-  }).then(toOk);
+  // Append the file last. `'name' in file` avoids relying on the `File` global.
+  form.append(
+    'file',
+    file,
+    fileName ?? ('name' in file && typeof file.name === 'string' ? file.name : 'file'),
+  );
+  return postOk(botUrl(token, 'sendFile'), form, timeoutMs);
 };

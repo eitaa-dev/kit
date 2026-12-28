@@ -1,59 +1,41 @@
 'use client';
 
+import type { BackButton, SettingsButton } from '@eitaa/webapp-types';
 import { useEffect, useEffectEvent } from 'react';
-import { createHandlerStack } from '../core/buttonState.js';
-import { withEitaa } from '../core/load.js';
+import { createButtonOwners } from '../core/owners.js';
 
-type HeaderButtonName = 'BackButton' | 'SettingsButton';
+type Owner = { click(): void };
 
-// Only the last mounted owner handles a click; unmounting it restores the previous one.
-const stacks = {
-  BackButton: createHandlerStack(),
-  SettingsButton: createHandlerStack(),
+const render = (button: BackButton | SettingsButton, owner?: Owner): void => {
+  if (owner) button.show();
+  else button.hide();
 };
-// Visibility is reference-counted: the button stays up while any owner wants it.
-const owners = { BackButton: 0, SettingsButton: 0 };
-// One permanent SDK dispatcher per button object; it always reads the stack top.
-const wired = new WeakSet<object>();
+
+const back = /* @__PURE__ */ createButtonOwners<BackButton, Owner>((w) => w.BackButton, render);
+const settings = /* @__PURE__ */ createButtonOwners<SettingsButton, Owner>(
+  (w) => w.SettingsButton,
+  render,
+);
 
 function useHeaderButton(
-  name: HeaderButtonName,
+  owners: typeof back | typeof settings,
   onClick: (() => void) | undefined,
   isVisible: boolean,
 ): void {
   const handleClick = useEffectEvent(() => onClick?.());
 
   useEffect(() => {
-    if (!isVisible) return;
-    const stack = stacks[name];
-    const pop = stack.push(() => handleClick());
-
-    const dispose = withEitaa((webApp) => {
-      const button = webApp[name];
-      if (!button?.onClick) return; // old client without this button
-      if (!wired.has(button)) {
-        wired.add(button);
-        button.onClick(() => stack.dispatch());
-      }
-      owners[name] += 1;
-      if (owners[name] === 1) button.show();
-      return () => {
-        owners[name] -= 1;
-        if (owners[name] === 0) button.hide();
-      };
-    });
-
-    return () => {
-      pop();
-      dispose();
-    };
-  }, [name, isVisible]);
+    if (isVisible) return owners.claim({ click: () => handleClick() });
+  }, [owners, isVisible]);
 }
 
-/** Shows the header back button while mounted. Do not use it on the home screen. */
+/**
+ * Shows the header back button while mounted; the last mounted owner handles the click.
+ * Do not use it on the home screen.
+ */
 export const useEitaaBackButton = (onClick?: () => void, isVisible = true): void =>
-  useHeaderButton('BackButton', onClick, isVisible);
+  useHeaderButton(back, onClick, isVisible);
 
-/** Shows the settings menu item while mounted. */
+/** Shows the settings menu item while mounted; the last mounted owner handles the click. */
 export const useEitaaSettingsButton = (onClick?: () => void, isVisible = true): void =>
-  useHeaderButton('SettingsButton', onClick, isVisible);
+  useHeaderButton(settings, onClick, isVisible);

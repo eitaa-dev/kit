@@ -20,10 +20,13 @@ export const eitaaRequestContact = (): Promise<ContactResult> =>
     webApp.requestContact((isShared, contact) => resolve({ isShared, contact })),
   );
 
-/** Requires SDK >= 1.3. Resolves `'unsupported'` outside Eitaa. */
+/** SDK >= 1.3. Resolves `'unsupported'` outside Eitaa or on older clients. */
 export const eitaaCheckHomeScreenStatus = (): Promise<HomeScreenStatus> =>
-  request<HomeScreenStatus>('unsupported', (webApp, resolve) =>
-    webApp.checkHomeScreenStatus(resolve),
+  request<HomeScreenStatus>(
+    'unsupported',
+    (webApp, resolve) => webApp.checkHomeScreenStatus(resolve),
+    undefined,
+    '1.3',
   );
 
 /**

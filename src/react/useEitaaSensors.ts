@@ -17,27 +17,36 @@ export interface MotionSensorOptions {
   isEnabled?: boolean;
 }
 
+function useSensor<T>(
+  watch: (onChange: (reading: T) => void, options: DeviceOrientationOptions) => () => void,
+  onChange: (reading: T) => void,
+  isEnabled: boolean,
+  refreshRate: number | undefined,
+  needAbsolute?: boolean,
+): void {
+  const handle = useEffectEvent(onChange);
+  useEffect(() => {
+    if (isEnabled) return watch((reading) => handle(reading), { refreshRate, needAbsolute });
+  }, [watch, isEnabled, refreshRate, needAbsolute]);
+}
+
 /** Delivers readings to a callback; the hook itself never re-renders. */
 export function useEitaaAccelerometer(
   onChange: (reading: MotionReading) => void,
   { refreshRate, isEnabled = true }: MotionSensorOptions = {},
 ): void {
-  const handle = useEffectEvent(onChange);
-  useEffect(() => {
-    if (isEnabled) return watchEitaaAccelerometer((r) => handle(r), { refreshRate });
-  }, [refreshRate, isEnabled]);
+  useSensor(watchEitaaAccelerometer, onChange, isEnabled, refreshRate);
 }
 
+/** Delivers readings to a callback; the hook itself never re-renders. */
 export function useEitaaGyroscope(
   onChange: (reading: MotionReading) => void,
   { refreshRate, isEnabled = true }: MotionSensorOptions = {},
 ): void {
-  const handle = useEffectEvent(onChange);
-  useEffect(() => {
-    if (isEnabled) return watchEitaaGyroscope((r) => handle(r), { refreshRate });
-  }, [refreshRate, isEnabled]);
+  useSensor(watchEitaaGyroscope, onChange, isEnabled, refreshRate);
 }
 
+/** Delivers readings to a callback; the hook itself never re-renders. */
 export function useEitaaDeviceOrientation(
   onChange: (reading: OrientationReading) => void,
   {
@@ -46,10 +55,5 @@ export function useEitaaDeviceOrientation(
     isEnabled = true,
   }: DeviceOrientationOptions & { isEnabled?: boolean } = {},
 ): void {
-  const handle = useEffectEvent(onChange);
-  useEffect(() => {
-    if (isEnabled) {
-      return watchEitaaDeviceOrientation((r) => handle(r), { refreshRate, needAbsolute });
-    }
-  }, [refreshRate, needAbsolute, isEnabled]);
+  useSensor(watchEitaaDeviceOrientation, onChange, isEnabled, refreshRate, needAbsolute);
 }
